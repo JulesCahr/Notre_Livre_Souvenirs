@@ -1,1443 +1,678 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notre livre de souvenirs — Chaque voyage, une histoire</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts : Cormorant Garamond (Serif élégant), Plus Jakarta Sans (UI) & Caveat (Manuscrite Polaroid) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Leaflet.js pour la carte interactive de la France -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notre Journal — Chaque jour, une histoire</title>
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Polices élégantes : Fraunces (éditorial) & Plus Jakarta Sans (moderne) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <script>
-        // Sécurisation de l'objet tailwind avant le chargement asynchrone ou différé du CDN
-        window.tailwind = window.tailwind || {};
-        window.tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        cream: '#FAF6F0',
-                        card: '#FFFFFF',
-                        sand: '#E6DCD2',
-                        terracotta: '#B57363',
-                        terracottaDark: '#9E5E4F',
-                        terracottaLight: '#F7ECE9',
-                        espresso: '#3A2E2A',
-                        warmgray: '#8A7B75',
-                    },
-                    fontFamily: {
-                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        handwriting: ['"Caveat"', 'cursive'],
-                    }
-                }
-            }
-        };
-    </script>
+  <!-- Carte interactive Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <style>
-        body {
-            background-color: #FAF6F0;
-            color: #3A2E2A;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            overflow-x: hidden;
-        }
+  <style>
+    :root {
+      /* Palette tendance Rose Pastel & Jaune Beurre */
+      --bg-cream: #FFFDF9;
+      --pink-soft: #FFE4EC;
+      --pink-mid: #F9A8D4;
+      --pink-accent: #E11D74;
+      --yellow-soft: #FEF9C3;
+      --yellow-butter: #FDE047;
+      --yellow-warm: #F59E0B;
+      --text-dark: #3B2832;
+      --text-muted: #7C636F;
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --border-soft: rgba(244, 114, 182, 0.22);
+    }
 
-        /* Effet Polaroid authentique */
-        .polaroid-card {
-            background: #FFFFFF;
-            padding: 10px 10px 28px 10px;
-            border: 1px solid #EAE2DA;
-            box-shadow: 0 6px 18px rgba(58, 46, 42, 0.08);
-            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
-        }
-        .polaroid-card:hover {
-            transform: scale(1.04) rotate(0deg) !important;
-            box-shadow: 0 12px 26px rgba(58, 46, 42, 0.14);
-            z-index: 10;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* Personnalisation Leaflet */
-        .leaflet-container {
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
-            z-index: 1;
-        }
-        .leaflet-popup-content-wrapper {
-            border-radius: 16px !important;
-            border: 1px solid #E6DCD2;
-            box-shadow: 0 10px 25px rgba(58, 46, 42, 0.12) !important;
-            padding: 4px !important;
-        }
-        .leaflet-popup-tip {
-            background: #FFFFFF !important;
-        }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-dark);
+      background:
+        radial-gradient(circle at 10% 10%, var(--pink-soft) 0%, transparent 45%),
+        radial-gradient(circle at 90% 20%, var(--yellow-soft) 0%, transparent 50%),
+        radial-gradient(circle at 50% 90%, var(--pink-soft) 0%, transparent 50%),
+        var(--bg-cream);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
 
-        /* Animation battement de coeur */
-        @keyframes heartbeat {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.15); }
-        }
-        .animate-heartbeat {
-            animation: heartbeat 2.4s infinite ease-in-out;
-        }
+    h1, h2, h3, .serif {
+      font-family: 'Fraunces', serif;
+    }
 
-        /* Scrollbar douce */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #FAF6F0;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D8C9BC;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #B57363;
-        }
-    </style>
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 5rem;
+    }
+
+    /* En-tête */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      font-weight: 600;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Lecteur Musique Pill */
+    .music-player {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: linear-gradient(135deg, var(--pink-soft), var(--yellow-soft));
+      border: 1px solid var(--border-soft);
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px -6px rgba(225, 29, 116, 0.15);
+    }
+
+    .music-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--pink-accent);
+      color: white;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s;
+    }
+
+    .music-btn:hover { transform: scale(1.08); }
+
+    .music-info {
+      font-size: 0.82rem;
+      line-height: 1.25;
+    }
+
+    .music-info strong { display: block; color: var(--text-dark); }
+    .music-info span { color: var(--text-muted); font-size: 0.74rem; }
+
+    /* Navigation par onglets */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(8px);
+      color: var(--text-dark);
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tab-btn:hover {
+      background: var(--yellow-soft);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #F472B6, #FB7185);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 8px 18px -4px rgba(244, 114, 182, 0.45);
+    }
+
+    /* Filtre rapide par catégorie */
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      font-size: 0.78rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: white;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .filter-chip.active {
+      background: var(--yellow-butter);
+      color: var(--text-dark);
+      border-color: var(--yellow-warm);
+      font-weight: 700;
+    }
+
+    /* Cartes Journal (Timeline) */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .entry-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 1.8rem;
+      box-shadow: 0 12px 32px -10px rgba(59, 40, 50, 0.07);
+      transition: transform 0.25s ease;
+    }
+
+    .entry-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px dashed rgba(244, 114, 182, 0.3);
+      margin-bottom: 1.1rem;
+    }
+
+    .entry-title {
+      font-size: 1.55rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .entry-date {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--yellow-soft);
+      color: #92400E;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+    }
+
+    .entry-note {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 1.08rem;
+      color: #4A3540;
+      margin-bottom: 1.4rem;
+    }
+
+    /* Grille Polaroids avec scotch Washi Tape */
+    .polaroid-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.3rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .polaroid {
+      position: relative;
+      background: white;
+      padding: 0.65rem 0.65rem 1.8rem;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      width: 175px;
+      transition: transform 0.3s ease;
+    }
+
+    .polaroid:nth-child(odd) { transform: rotate(-2deg); }
+    .polaroid:nth-child(even) { transform: rotate(2deg); }
+    .polaroid:hover { transform: rotate(0deg) scale(1.06); z-index: 5; }
+
+    /* Ruban Washi Tape décoratif */
+    .polaroid::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 58px;
+      height: 18px;
+      background: rgba(253, 224, 71, 0.75);
+      border-left: 2px dotted rgba(255,255,255,0.6);
+      border-right: 2px dotted rgba(255,255,255,0.6);
+    }
+
+    .polaroid:nth-child(even)::before {
+      background: rgba(249, 168, 212, 0.75);
+      transform: translateX(-50%) rotate(3deg);
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+      background: #FFF1F5;
+    }
+
+    .polaroid-caption {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.8rem;
+      text-align: center;
+      color: var(--text-muted);
+      margin-top: 0.55rem;
+    }
+
+    /* Tags */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: var(--pink-soft);
+      color: #BE185D;
+    }
+
+    .tag:nth-child(even) {
+      background: var(--yellow-soft);
+      color: #B45309;
+    }
+
+    /* Sections masquées par onglet */
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.35s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Carte de France */
+    #france-map {
+      height: 480px;
+      width: 100%;
+      border-radius: 24px;
+      border: 3px solid white;
+      box-shadow: 0 12px 30px rgba(225, 29, 116, 0.12);
+    }
+
+    .custom-pin {
+      background: linear-gradient(135deg, #F472B6, #FACC15);
+      border: 2px solid white;
+      border-radius: 50%;
+      width: 30px !important;
+      height: 30px !important;
+      display: grid !important;
+      place-items: center;
+      color: white;
+      font-size: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* Galerie complète */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .gallery-grid .polaroid { width: 100%; }
+
+    /* Nos Chiffres */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 1.6rem;
+      text-align: center;
+    }
+
+    .stat-card:nth-child(odd) { background: linear-gradient(160deg, #FFFFFF, #FFF0F5); }
+    .stat-card:nth-child(even) { background: linear-gradient(160deg, #FFFFFF, #FEFCE8); }
+
+    .stat-number {
+      font-family: 'Fraunces', serif;
+      font-size: 2.3rem;
+      font-weight: 600;
+      color: var(--pink-accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-card:nth-child(even) .stat-number { color: #D97706; }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-terracotta/20 selection:text-espresso">
+<body>
 
-    <!-- Conteneur de notifications Toast (remplace alert/confirm) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div class="container">
+    <!-- EN-TÊTE -->
+    <header>
+      <div class="brand">
+        <h1>♡ Notre livre de souvenirs</h1>
+        <p>Chaque date, un fou rire, une histoire</p>
+      </div>
 
-    <!-- EN-TÊTE PRINCIPAL -->
-    <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-4">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-sand pb-6">
-            <!-- Titre et sous-titre -->
-            <div>
-                <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso flex items-center gap-2.5 tracking-tight">
-                    <span class="text-terracotta inline-block animate-heartbeat">♡</span>
-                    <span>Notre livre de souvenirs</span>
-                </h1>
-                <p class="text-xs tracking-[0.2em] uppercase text-warmgray mt-1 font-medium">
-                    CHAQUE VOYAGE, UNE HISTOIRE
-                </p>
-            </div>
-
-            <!-- Lecteur Musique Romantique + Bouton Ajouter -->
-            <div class="flex flex-wrap items-center gap-3">
-                <!-- Mini Lecteur Audio Web Audio API -->
-                <div class="flex items-center gap-2.5 bg-white border border-sand rounded-full px-3.5 py-1.5 shadow-sm">
-                    <button id="music-toggle-btn" onclick="toggleMusic()" title="Lancer / Mettre en pause la mélodie"
-                        class="w-8 h-8 rounded-full bg-terracottaLight text-terracotta hover:bg-terracotta hover:text-white transition flex items-center justify-center shrink-0">
-                        <i id="music-icon" data-lucide="play" class="w-4 h-4 fill-current"></i>
-                    </button>
-                    <div class="flex flex-col min-w-[130px] max-w-[170px]">
-                        <select id="music-track-select" onchange="changeTrack(this.value)"
-                            class="text-xs font-semibold text-espresso bg-transparent focus:outline-none cursor-pointer truncate">
-                            <option value="0">🎹 Valse d'Amélie (Piano)</option>
-                            <option value="1">✨ Clair de Lune Doux</option>
-                            <option value="2">🎶 Boîte à Musique Souvenir</option>
-                        </select>
-                        <div class="w-full bg-sand/60 h-1 rounded-full mt-1 overflow-hidden">
-                            <div id="music-progress" class="bg-terracotta h-full w-0 transition-all duration-300"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Bouton principal Ajouter -->
-                <button onclick="openMemoryModal()"
-                    class="bg-terracotta hover:bg-terracottaDark text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-sm hover:shadow transition flex items-center gap-2 cursor-pointer">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Ajouter un souvenir</span>
-                </button>
-            </div>
+      <!-- LECTEUR MUSIQUE -->
+      <div class="music-player">
+        <button class="music-btn" id="playBtn" title="Lancer notre musique">▶</button>
+        <div class="music-info">
+          <strong id="songTitle">Notre Chanson 💕</strong>
+          <span>Clique pour écouter</span>
         </div>
-
-        <!-- NAVIGATION PAR ONGLETS (PILULES) -->
-        <nav class="flex flex-wrap items-center gap-2.5 mt-5" aria-label="Navigation principale">
-            <button onclick="switchTab('timeline')" id="tab-timeline"
-                class="tab-btn px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2 bg-terracotta text-white shadow-sm">
-                <span>🚀</span>
-                <span>Chronologie</span>
-            </button>
-            <button onclick="switchTab('gallery')" id="tab-gallery"
-                class="tab-btn px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2 bg-white text-espresso border border-sand hover:border-terracotta/50">
-                <span>📷</span>
-                <span>Galerie photos</span>
-            </button>
-            <button onclick="switchTab('map')" id="tab-map"
-                class="tab-btn px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2 bg-white text-espresso border border-sand hover:border-terracotta/50">
-                <span>🗺️</span>
-                <span>Carte de France</span>
-            </button>
-            <button onclick="switchTab('stats')" id="tab-stats"
-                class="tab-btn px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2 bg-white text-espresso border border-sand hover:border-terracotta/50">
-                <span>♡</span>
-                <span>Nos chiffres</span>
-            </button>
-        </nav>
+        <!-- Mets ton fichier mp3 dans le dossier musique/ -->
+        <audio id="bgMusic" loop>
+          <source src="musique/notre-chanson.mp3" type="audio/mpeg">
+        </audio>
+      </div>
     </header>
 
-    <!-- CONTENU PRINCIPAL -->
-    <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex-grow">
-        
-        <!-- VUE 1 : CHRONOLOGIE -->
-        <section id="view-timeline" class="space-y-8">
-            <div id="timeline-container" class="space-y-8">
-                <!-- Généré dynamiquement par JS -->
-            </div>
-        </section>
+    <!-- NAVIGATION -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="journal">📅 Journal & Moments drôles</button>
+      <button class="tab-btn" data-tab="galerie">📸 Mur Polaroid</button>
+      <button class="tab-btn" data-tab="carte">🗺️ Carte de nos escapades</button>
+      <button class="tab-btn" data-tab="chiffres">✨ Nos chiffres</button>
+    </nav>
 
-        <!-- VUE 2 : GALERIE PHOTOS (MUR DE POLAROIDS) -->
-        <section id="view-gallery" class="hidden space-y-6">
-            <div class="bg-white border border-sand rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="font-serif text-2xl font-semibold text-espresso">Notre mur de Polaroids</h2>
-                    <p class="text-xs text-warmgray mt-0.5">Clique sur une photo pour la revoir en grand</p>
-                </div>
-                <div id="gallery-filters" class="flex flex-wrap gap-2">
-                    <!-- Filtres par tags générés par JS -->
-                </div>
-            </div>
-            <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 pt-2">
-                <!-- Polaroids générés par JS -->
-            </div>
-        </section>
+    <!-- ONGLET 1 : JOURNAL CHRONOLOGIQUE -->
+    <section id="journal" class="view-section active">
+      <div class="filter-bar">
+        <button class="filter-chip active" data-filter="all">Tout voir ✨</button>
+        <button class="filter-chip" data-filter="Fou rire">😂 Moments drôles</button>
+        <button class="filter-chip" data-filter="Voyage">✈️ Escapades</button>
+        <button class="filter-chip" data-filter="Romantique">💖 Romantique</button>
+      </div>
+      <div class="timeline" id="timelineContainer"></div>
+    </section>
 
-        <!-- VUE 3 : CARTE DE FRANCE -->
-        <section id="view-map" class="hidden space-y-4">
-            <div class="bg-white border border-sand rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="font-serif text-2xl font-semibold text-espresso">Nos escapades en France</h2>
-                    <p class="text-xs text-warmgray mt-0.5">Clique sur un cœur pour revivre le souvenir, ou clique directement sur la carte pour ajouter une étape !</p>
-                </div>
-                <div class="flex items-center gap-2 text-xs text-terracotta bg-terracottaLight px-3.5 py-2 rounded-full font-medium">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-                    <span id="map-cities-count">0 villes explorées ensemble</span>
-                </div>
-            </div>
+    <!-- ONGLET 2 : GALERIE POLAROID -->
+    <section id="galerie" class="view-section">
+      <div class="gallery-grid" id="galleryContainer"></div>
+    </section>
 
-            <div class="bg-white border border-sand rounded-2xl p-2 shadow-sm">
-                <div id="france-map" class="w-full h-[500px] sm:h-[560px] rounded-xl"></div>
-            </div>
-        </section>
+    <!-- ONGLET 3 : CARTE DE FRANCE -->
+    <section id="carte" class="view-section">
+      <div id="france-map"></div>
+    </section>
 
-        <!-- VUE 4 : NOS CHIFFRES & BOÎTE À MOTS DOUX -->
-        <section id="view-stats" class="hidden space-y-6">
-            <!-- Bannière Compteur en direct -->
-            <div class="bg-white border border-sand rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-2 text-xs uppercase tracking-[0.18em] text-warmgray mb-2">
-                    <span>Ensemble depuis le</span>
-                    <input type="date" id="relationship-start-date" onchange="updateStartDate(this.value)"
-                        class="bg-cream border border-sand rounded-lg px-2.5 py-1 text-espresso font-semibold text-xs focus:outline-none focus:border-terracotta">
-                </div>
-                <div id="live-days-counter" class="font-serif text-4xl sm:text-6xl font-bold text-terracotta my-2">
-                    0 jours
-                </div>
-                <p id="live-time-detail" class="text-sm text-warmgray font-medium">
-                    ...heures, minutes et secondes de bonheur
-                </p>
-            </div>
+    <!-- ONGLET 4 : NOS CHIFFRES -->
+    <section id="chiffres" class="view-section">
+      <div class="stats-grid" id="statsContainer"></div>
+    </section>
+  </div>
 
-            <!-- Grille de statistiques -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white border border-sand rounded-2xl p-5 text-center">
-                    <div class="w-10 h-10 rounded-full bg-terracottaLight text-terracotta mx-auto flex items-center justify-center mb-3">
-                        <i data-lucide="sparkles" class="w-5 h-5"></i>
-                    </div>
-                    <div id="stat-memories" class="font-serif text-3xl font-bold text-espresso">0</div>
-                    <div class="text-xs text-warmgray uppercase tracking-wider mt-1">Souvenirs gravés</div>
-                </div>
-                <div class="bg-white border border-sand rounded-2xl p-5 text-center">
-                    <div class="w-10 h-10 rounded-full bg-terracottaLight text-terracotta mx-auto flex items-center justify-center mb-3">
-                        <i data-lucide="camera" class="w-5 h-5"></i>
-                    </div>
-                    <div id="stat-photos" class="font-serif text-3xl font-bold text-espresso">0</div>
-                    <div class="text-xs text-warmgray uppercase tracking-wider mt-1">Photos Polaroid</div>
-                </div>
-                <div class="bg-white border border-sand rounded-2xl p-5 text-center">
-                    <div class="w-10 h-10 rounded-full bg-terracottaLight text-terracotta mx-auto flex items-center justify-center mb-3">
-                        <i data-lucide="map" class="w-5 h-5"></i>
-                    </div>
-                    <div id="stat-cities" class="font-serif text-3xl font-bold text-espresso">0</div>
-                    <div class="text-xs text-warmgray uppercase tracking-wider mt-1">Villes en France</div>
-                </div>
-                <div class="bg-white border border-sand rounded-2xl p-5 text-center">
-                    <div class="w-10 h-10 rounded-full bg-terracottaLight text-terracotta mx-auto flex items-center justify-center mb-3">
-                        <i data-lucide="compass" class="w-5 h-5"></i>
-                    </div>
-                    <div id="stat-km" class="font-serif text-3xl font-bold text-espresso">0 km</div>
-                    <div class="text-xs text-warmgray uppercase tracking-wider mt-1">Parcourus à deux</div>
-                </div>
-            </div>
+  <script>
+    // =========================================================================
+    // 1. PERSONNALISE VOS INFORMATIONS ICI (Date de rencontre & Musique)
+    // =========================================================================
+    const CONFIG = {
+      dateRencontre: "2024-02-14", // Format AAAA-MM-JJ
+      titreMusique: "Notre Chanson 💕",
+      fousRiresComptes: "∞"
+    };
 
-            <!-- Boîte à petits mots doux aléatoires -->
-            <div class="bg-white border border-sand rounded-2xl p-6 sm:p-8 flex flex-col items-center text-center">
-                <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-semibold mb-3">💌 Un petit mot pour toi</span>
-                <blockquote id="love-note-display" class="font-serif italic text-2xl sm:text-3xl text-espresso max-w-2xl my-3 leading-relaxed">
-                    "Avec toi, même un simple trajet en train devient mon voyage préféré."
-                </blockquote>
-                <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
-                    <button onclick="pickRandomLoveNote()"
-                        class="bg-terracotta hover:bg-terracottaDark text-white text-sm font-medium px-5 py-2.5 rounded-full transition flex items-center gap-2 shadow-sm">
-                        <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
-                        <span>Piocher un autre petit mot</span>
-                    </button>
-                    <button onclick="openAddLoveNoteModal()"
-                        class="bg-cream hover:bg-sand/50 text-espresso border border-sand text-sm font-medium px-4 py-2.5 rounded-full transition">
-                        + Glisser un mot dans la boîte
-                    </button>
-                </div>
-            </div>
-        </section>
-    </main>
+    // =========================================================================
+    // 2. AJOUTE VOS SOUVENIRS & MOMENTS DRÔLES ICI (Du plus récent au plus ancien)
+    // =========================================================================
+    const NOS_SOUVENIRS = [
+      {
+        date: "14 Novembre 2026",
+        titre: "Le fiasco des crêpes du dimanche",
+        emoji: "🥞",
+        lieu: "Chez nous, Lyon",
+        coords: [45.7640, 4.8357], // Latitude, Longitude pour la carte
+        mot: "« On voulait faire un brunch esthétique comme sur Instagram... la première crêpe a fini collée au plafond et on a ri pendant 20 minutes. »",
+        tags: ["Fou rire", "Dimanche", "Cuisine"],
+        photos: [
+          { src: "photos/crepes-1.jpg", legende: "Avant le drame" },
+          { src: "photos/crepes-2.jpg", legende: "Chef étoilée" }
+        ]
+      },
+      {
+        date: "18 Août 2026",
+        titre: "Week-end au soleil à Annecy",
+        emoji: "🏔️",
+        lieu: "Annecy",
+        coords: [45.8992, 6.1294],
+        mot: "« Le pédalo au milieu du lac, l'eau turquoise et toi qui avais peur des cygnes. Le meilleur week-end de l'été. »",
+        tags: ["Voyage", "Soleil", "Fou rire"],
+        photos: [
+          { src: "photos/annecy-1.jpg", legende: "Le lac" },
+          { src: "photos/annecy-2.jpg", legende: "Glace au soleil" },
+          { src: "photos/annecy-3.jpg", legende: "Coucher de soleil" }
+        ]
+      },
+      {
+        date: "14 Février 2026",
+        titre: "Notre première escapade à Paris",
+        emoji: "🗼",
+        lieu: "Paris",
+        coords: [48.8566, 2.3522],
+        mot: "« Se perdre sous la pluie à Montmartre et finir dans un tout petit café chaleureux à refaire le monde. »",
+        tags: ["Voyage", "Romantique"],
+        photos: [
+          { src: "photos/paris-1.jpg", legende: "Montmartre" },
+          { src: "photos/paris-2.jpg", legende: "Tour Eiffel" }
+        ]
+      }
+    ];
 
-    <!-- PIED DE PAGE AVEC SAUVEGARDE JSON POUR GITHUB PAGES -->
-    <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 mt-10 border-t border-sand">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-warmgray">
-            <div class="flex items-center gap-1.5">
-                <span>Fait avec</span>
-                <span class="text-terracotta text-sm">♥</span>
-                <span>pour notre histoire — Sauvegardé automatiquement sur cet appareil</span>
+    // =========================================================================
+    // MOTEUR DU SITE (Ne pas modifier sauf si tu veux changer le comportement)
+    // =========================================================================
+    document.getElementById("songTitle").textContent = CONFIG.titreMusique;
+
+    // Image de secours élégante si la photo n'est pas encore mise dans le dossier
+    const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns='http://www.w3.org/2000/svg' width='300' height='250'>
+        <defs>
+          <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+            <stop offset='0%' stop-color='#FFE4EC'/>
+            <stop offset='100%' stop-color='#FEF9C3'/>
+          </linearGradient>
+        </defs>
+        <rect width='100%' height='100%' fill='url(#g)'/>
+        <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='36'>📷</text>
+      </svg>
+    `);
+
+    // 1. Affichage du Journal chronologique
+    function renderJournal(filter = "all") {
+      const container = document.getElementById("timelineContainer");
+      container.innerHTML = "";
+
+      const filtered = filter === "all"
+        ? NOS_SOUVENIRS
+        : NOS_SOUVENIRS.filter(s => s.tags.includes(filter));
+
+      filtered.forEach(item => {
+        const photosHTML = item.photos.map(p => `
+          <div class="polaroid">
+            <img src="${p.src}" alt="${p.legende}" onerror="this.src='${FALLBACK_IMG}'">
+            <div class="polaroid-caption">${p.legende}</div>
+          </div>
+        `).join("");
+
+        const tagsHTML = item.tags.map(t => `<span class="tag">${t}</span>`).join("");
+
+        container.innerHTML += `
+          <article class="entry-card">
+            <div class="entry-header">
+              <h2 class="entry-title"><span>${item.emoji}</span> ${item.titre}</h2>
+              <span class="entry-date">📅 ${item.date} • ${item.lieu}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="exportDataJSON()"
-                    class="px-3.5 py-2 rounded-full bg-white border border-sand text-espresso hover:border-terracotta transition flex items-center gap-1.5 font-medium">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-terracotta"></i>
-                    <span>Exporter / Sauvegarder (JSON)</span>
-                </button>
-                <label class="px-3.5 py-2 rounded-full bg-white border border-sand text-espresso hover:border-terracotta transition flex items-center gap-1.5 font-medium cursor-pointer">
-                    <i data-lucide="upload" class="w-3.5 h-3.5 text-terracotta"></i>
-                    <span>Importer</span>
-                    <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
-                </label>
-                <button onclick="resetDemoData()" title="Réinitialiser les souvenirs d'exemple"
-                    class="px-3 py-2 rounded-full text-warmgray hover:text-terracotta transition">
-                    Exemples
-                </button>
-            </div>
+            <p class="entry-note">${item.mot}</p>
+            <div class="polaroid-row">${photosHTML}</div>
+            <div class="tags">${tagsHTML}</div>
+          </article>
+        `;
+      });
+    }
+
+    // 2. Affichage du Mur Polaroid
+    function renderGallery() {
+      const container = document.getElementById("galleryContainer");
+      container.innerHTML = NOS_SOUVENIRS.flatMap(s =>
+        s.photos.map(p => `
+          <div class="polaroid">
+            <img src="${p.src}" alt="${p.legende}" onerror="this.src='${FALLBACK_IMG}'">
+            <div class="polaroid-caption">${p.legende} (${s.date})</div>
+          </div>
+        `)
+      ).join("");
+    }
+
+    // 3. Affichage des Chiffres
+    function renderStats() {
+      const start = new Date(CONFIG.dateRencontre);
+      const today = new Date();
+      const daysTogether = Math.max(1, Math.floor((today - start) / (1000 * 60 * 60 * 24)));
+      const totalPhotos = NOS_SOUVENIRS.reduce((acc, s) => acc + s.photos.length, 0);
+      const uniqueCities = new Set(NOS_SOUVENIRS.map(s => s.lieu)).size;
+
+      const stats = [
+        { num: daysTogether, label: "Jours ensemble 💖" },
+        { num: NOS_SOUVENIRS.length, label: "Souvenirs gravés 📖" },
+        { num: uniqueCities, label: "Villes explorées 🗺️" },
+        { num: totalPhotos, label: "Photos Polaroid 📸" }
+      ];
+
+      document.getElementById("statsContainer").innerHTML = stats.map(st => `
+        <div class="stat-card">
+          <div class="stat-number">${st.num}</div>
+          <div class="stat-label">${st.label}</div>
         </div>
-    </footer>
+      `).join("");
+    }
 
-    <!-- ===================================================================== -->
-    <!-- MODALE : AJOUTER / MODIFIER UN SOUVENIR                               -->
-    <!-- ===================================================================== -->
-    <div id="memory-modal" class="fixed inset-0 bg-espresso/40 backdrop-blur-xs z-40 hidden items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white border border-sand rounded-2xl w-full max-w-2xl p-6 sm:p-8 shadow-xl my-8 relative">
-            <button onclick="closeMemoryModal()" class="absolute top-5 right-5 text-warmgray hover:text-espresso p-1.5 rounded-full hover:bg-cream">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+    // 4. Carte de France interactive
+    let mapInitialized = false;
+    function initMap() {
+      if (mapInitialized) return;
+      mapInitialized = true;
 
-            <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-semibold text-espresso mb-1">Ajouter un souvenir</h3>
-            <p class="text-xs text-warmgray mb-6">Immortalise un moment précieux, un voyage ou une escapade à deux.</p>
+      const map = L.map('france-map').setView([46.603354, 1.888334], 6);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
 
-            <form id="memory-form" onsubmit="saveMemory(event)" class="space-y-4">
-                <input type="hidden" id="mem-id">
+      const heartIcon = L.divIcon({
+        className: 'custom-pin',
+        html: '♥',
+        iconSize: [30, 30]
+      });
 
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-espresso mb-1">Icône / Emoji</label>
-                        <input type="text" id="mem-emoji" value="🗼" maxlength="4" required
-                            class="w-full bg-cream border border-sand rounded-xl px-3 py-2.5 text-center text-lg focus:outline-none focus:border-terracotta">
-                    </div>
-                    <div class="sm:col-span-3">
-                        <label class="block text-xs font-semibold text-espresso mb-1">Titre du moment ou du lieu *</label>
-                        <input type="text" id="mem-title" placeholder="Ex: Week-end à Annecy" required
-                            class="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-espresso mb-1">Date affichée *</label>
-                        <input type="text" id="mem-date" placeholder="Ex: AOÛT 2025" required
-                            class="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:border-terracotta">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-espresso mb-1">Ville en France (pour la carte)</label>
-                        <input type="text" id="mem-city" list="french-cities-list" oninput="autoFillCoordinates(this.value)" placeholder="Ex: Annecy, Paris, Lyon..."
-                            class="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta">
-                        <datalist id="french-cities-list"></datalist>
-                    </div>
-                </div>
-
-                <!-- Coordonnées GPS (remplies automatiquement ou modifiables) -->
-                <div class="grid grid-cols-2 gap-3 bg-cream/60 p-3 rounded-xl border border-sand/60">
-                    <div>
-                        <label class="block text-[11px] font-medium text-warmgray mb-1">Latitude (auto si ville connue)</label>
-                        <input type="number" step="any" id="mem-lat" placeholder="45.8992"
-                            class="w-full bg-white border border-sand rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-terracotta">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-medium text-warmgray mb-1">Longitude</label>
-                        <input type="number" step="any" id="mem-lng" placeholder="6.1294"
-                            class="w-full bg-white border border-sand rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-terracotta">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-espresso mb-1">Petit mot doux / Anecdote *</label>
-                    <textarea id="mem-quote" rows="2" required placeholder="Ce moment où on a ri sous la pluie..."
-                        class="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm font-serif italic text-base focus:outline-none focus:border-terracotta"></textarea>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-espresso mb-1">Tags (séparés par des virgules)</label>
-                    <input type="text" id="mem-tags" placeholder="Ex: Aventure, Romantique, Gastronomie"
-                        class="w-full bg-cream border border-sand rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-terracotta">
-                </div>
-
-                <!-- Gestion des photos Polaroid -->
-                <div class="border-t border-sand pt-4">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="text-xs font-semibold text-espresso">Photos Polaroid du souvenir</label>
-                        <label class="text-xs bg-terracottaLight text-terracotta hover:bg-terracotta hover:text-white transition px-3 py-1.5 rounded-full font-medium cursor-pointer flex items-center gap-1.5">
-                            <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-                            <span>Importer depuis l'appareil</span>
-                            <input type="file" accept="image/*" multiple onchange="handleModalPhotoUpload(event)" class="hidden">
-                        </label>
-                    </div>
-                    
-                    <!-- Ajout via URL rapide -->
-                    <div class="flex gap-2 mb-3">
-                        <input type="url" id="mem-photo-url-input" placeholder="Ou colle une URL d'image (https://...)"
-                            class="flex-grow bg-cream border border-sand rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta">
-                        <input type="text" id="mem-photo-caption-input" placeholder="Légende..."
-                            class="w-1/3 bg-cream border border-sand rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta">
-                        <button type="button" onclick="addPhotoUrlToModal()"
-                            class="bg-sand/60 hover:bg-sand text-espresso text-xs font-medium px-3 py-1.5 rounded-xl">
-                            Ajouter
-                        </button>
-                    </div>
-
-                    <!-- Aperçu des photos dans la modale -->
-                    <div id="modal-photos-preview" class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-h-48 overflow-y-auto p-1">
-                        <!-- Miniatures générées dynamiquement -->
-                    </div>
-                </div>
-
-                <div class="flex justify-end gap-2.5 pt-4 border-t border-sand">
-                    <button type="button" onclick="closeMemoryModal()"
-                        class="px-5 py-2.5 rounded-full border border-sand text-sm font-medium text-warmgray hover:text-espresso">
-                        Annuler
-                    </button>
-                    <button type="submit"
-                        class="px-6 py-2.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white text-sm font-medium shadow-sm">
-                        Enregistrer le souvenir
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODALE : AJOUTER UNE PHOTO RAPIDE À UNE CARTE EXISTANTE               -->
-    <!-- ===================================================================== -->
-    <div id="quick-photo-modal" class="fixed inset-0 bg-espresso/40 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
-        <div class="bg-white border border-sand rounded-2xl w-full max-w-md p-6 shadow-xl relative">
-            <button onclick="closeQuickPhotoModal()" class="absolute top-4 right-4 text-warmgray hover:text-espresso p-1 rounded-full">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            <h3 class="font-serif text-2xl font-semibold text-espresso mb-1">Ajouter un Polaroid</h3>
-            <p class="text-xs text-warmgray mb-4">Ajoute une nouvelle photo à ce souvenir.</p>
-            <input type="hidden" id="quick-photo-mem-id">
-
-            <div class="space-y-3">
-                <label class="flex flex-col items-center justify-center border-2 border-dashed border-sand hover:border-terracotta rounded-xl p-5 cursor-pointer bg-cream/50 transition">
-                    <i data-lucide="camera" class="w-7 h-7 text-terracotta mb-1.5"></i>
-                    <span class="text-xs font-medium text-espresso">Choisir une photo sur ton appareil</span>
-                    <input type="file" accept="image/*" id="quick-photo-file" onchange="previewQuickFile(event)" class="hidden">
-                </label>
-                <div id="quick-file-name" class="text-xs text-center text-terracotta font-medium hidden"></div>
-
-                <div class="text-center text-[11px] text-warmgray">— OU —</div>
-
-                <input type="url" id="quick-photo-url" placeholder="Coller le lien d'une photo (https://...)"
-                    class="w-full bg-cream border border-sand rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-terracotta">
-
-                <input type="text" id="quick-photo-caption" placeholder="Petite légende manuscrite (ex: Coucher de soleil)"
-                    class="w-full bg-cream border border-sand rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-terracotta">
-
-                <button onclick="saveQuickPhoto()"
-                    class="w-full bg-terracotta hover:bg-terracottaDark text-white text-sm font-medium py-2.5 rounded-full shadow-sm mt-2">
-                    Ajouter ce Polaroid
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODALE : LIGHTBOX PLEIN ÉCRAN POLAROID                                -->
-    <!-- ===================================================================== -->
-    <div id="lightbox-modal" onclick="closeLightbox(event)" class="fixed inset-0 bg-espresso/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <button onclick="closeLightbox(event, true)" class="absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 p-2 rounded-full">
-            <i data-lucide="x" class="w-6 h-6"></i>
-        </button>
-        <div class="bg-white p-4 pb-8 rounded-lg max-w-lg w-full shadow-2xl transform transition-all" onclick="event.stopPropagation()">
-            <img id="lightbox-img" src="" alt="Souvenir" class="w-full max-h-[65vh] object-cover rounded-xs bg-cream">
-            <div class="mt-4 text-center">
-                <p id="lightbox-caption" class="font-handwriting text-2xl sm:text-3xl text-espresso"></p>
-                <p id="lightbox-meta" class="text-xs text-warmgray uppercase tracking-widest mt-1"></p>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODALE : AJOUTER UN PETIT MOT DOUX                                    -->
-    <!-- ===================================================================== -->
-    <div id="lovenote-modal" class="fixed inset-0 bg-espresso/40 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
-        <div class="bg-white border border-sand rounded-2xl w-full max-w-md p-6 shadow-xl relative">
-            <button onclick="closeAddLoveNoteModal()" class="absolute top-4 right-4 text-warmgray hover:text-espresso">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            <h3 class="font-serif text-2xl font-semibold text-espresso mb-2">Glisser un petit mot doux</h3>
-            <textarea id="new-lovenote-text" rows="3" placeholder="Écris une pensée, une blague privée ou une déclaration..."
-                class="w-full bg-cream border border-sand rounded-xl p-3 text-sm font-serif italic text-base focus:outline-none focus:border-terracotta mb-4"></textarea>
-            <button onclick="saveNewLoveNote()" class="w-full bg-terracotta hover:bg-terracottaDark text-white text-sm font-medium py-2.5 rounded-full">
-                Ajouter dans la boîte ♡
-            </button>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- LOGIQUE JAVASCRIPT COMPLÈTE                                           -->
-    <!-- ===================================================================== -->
-    <script>
-        // --- 1. BASE DE DONNÉES DES VILLES FRANÇAISES (Auto-complétion Carte) ---
-        const FRENCH_CITIES = {
-            "Paris": [48.8566, 2.3522],
-            "Annecy": [45.8992, 6.1294],
-            "Étretat": [49.7065, 0.2069],
-            "Lyon": [45.7640, 4.8357],
-            "Marseille": [43.2965, 5.3698],
-            "Nice": [43.7102, 7.2620],
-            "Bordeaux": [44.8378, -0.5792],
-            "Strasbourg": [48.5734, 7.7521],
-            "Colmar": [48.0794, 7.3585],
-            "Nantes": [47.2184, -1.5536],
-            "Lille": [50.6292, 3.0573],
-            "Toulouse": [43.6047, 1.4442],
-            "Montpellier": [43.6108, 3.8767],
-            "Saint-Malo": [48.6493, -2.0257],
-            "La Rochelle": [46.1603, -1.1511],
-            "Biarritz": [43.4832, -1.5586],
-            "Chamonix": [45.9237, 6.8694],
-            "Aix-en-Provence": [43.5297, 5.4474],
-            "Gordes": [43.9113, 5.2003],
-            "Avignon": [43.9493, 4.8055],
-            "Cassis": [43.2140, 5.5396],
-            "Deauville": [49.3586, 0.0736],
-            "Honfleur": [49.4188, 0.2330],
-            "Mont-Saint-Michel": [48.6361, -1.5115],
-            "Rocamadour": [44.7995, 1.6178],
-            "Sarlat": [44.8890, 1.2166],
-            "Bonifacio": [41.3874, 9.1594],
-            "Porto-Vecchio": [41.5910, 9.2795]
-        };
-
-        // --- 2. DONNÉES INITIALES (EXEMPLES CHARMANTS EN FRANCE) ---
-        const DEFAULT_MEMORIES = [
-            {
-                id: 'mem-1',
-                emoji: '🏔️',
-                title: 'Week-end magique à Annecy',
-                date: 'AOÛT 2024',
-                city: 'Annecy',
-                lat: 45.8992,
-                lng: 6.1294,
-                quote: "Le pédalo sur le lac turquoise, nos glaces artisanales dans la vieille ville et ce coucher de soleil sur les montagnes...",
-                tags: ['Aventure', 'Nature', 'Montagne'],
-                photos: [
-                    { url: 'https://images.unsplash.com/photo-1589308078059-be1415eab4c3?auto=format&fit=crop&w=600&q=80', caption: 'Le lac au réveil' },
-                    { url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80', caption: 'Panorama des sommets' },
-                    { url: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=600&q=80', caption: 'Balade main dans la main' }
-                ]
-            },
-            {
-                id: 'mem-2',
-                emoji: '🌊',
-                title: 'Les falaises d’Étretat',
-                date: 'JUIN 2024',
-                city: 'Étretat',
-                lat: 49.7065,
-                lng: 0.2069,
-                quote: "Le vent marin dans tes cheveux, les crêpes au caramel beurre salé et le bruit des vagues contre les falaises blanches.",
-                tags: ['Mer', 'Évasion', 'Normandie'],
-                photos: [
-                    { url: 'https://images.unsplash.com/photo-1565099824688-e93eb20fe622?auto=format&fit=crop&w=600&q=80', caption: 'La falaise d’Aval' },
-                    { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80', caption: 'Face à l’horizon' }
-                ]
-            },
-            {
-                id: 'mem-3',
-                emoji: '🌻',
-                title: 'Échappée en Provence',
-                date: 'MAI 2024',
-                city: 'Gordes',
-                lat: 43.9113,
-                lng: 5.2003,
-                quote: "Le chant des cigales, les champs de lavande à perte de vue et notre petit pique-nique improvisé au milieu des oliviers.",
-                tags: ['Soleil', 'Romantique', 'Gastronomie'],
-                photos: [
-                    { url: 'https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=600&q=80', caption: 'Les lavandes en fleurs' },
-                    { url: 'https://images.unsplash.com/photo-1523531294919-4bcd7c65e216?auto=format&fit=crop&w=600&q=80', caption: 'Village perché' }
-                ]
-            },
-            {
-                id: 'mem-4',
-                emoji: '🗼',
-                title: 'Notre premier week-end à Paris',
-                date: 'FÉVRIER 2024',
-                city: 'Paris',
-                lat: 48.8566,
-                lng: 2.3522,
-                quote: "Les lumières de la ville reflétées dans tes yeux valaient bien tous les musées du monde. Le début de notre grande aventure.",
-                tags: ['Amour', 'Ville lumière', 'Premier voyage'],
-                photos: [
-                    { url: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80', caption: 'La Dame de Fer' },
-                    { url: 'https://images.unsplash.com/photo-1509439581779-6298f75bf6e5?auto=format&fit=crop&w=600&q=80', caption: 'Balade à Montmartre' }
-                ]
-            }
-        ];
-
-        const DEFAULT_LOVE_NOTES = [
-            "Avec toi, même un simple trajet en train devient mon voyage préféré.",
-            "Merci d'être ma partenaire de crime, de rires et d'aventures au bout du monde.",
-            "Chaque photo de ce livre me rappelle à quel point j'ai de la chance de t'avoir.",
-            "Peu importe la destination sur la carte, tant que je tiens ta main.",
-            "On a encore tellement de kilomètres à parcourir et de souvenirs à inventer ensemble ♡"
-        ];
-
-        // --- 3. ÉTAT GLOBAL DE L'APPLICATION ---
-        let state = {
-            memories: [],
-            startDate: '2024-01-14',
-            loveNotes: [...DEFAULT_LOVE_NOTES],
-            activeTab: 'timeline',
-            galleryFilter: 'Tous'
-        };
-
-        let modalPhotos = [];
-        let quickPhotoDataUrl = null;
-        let mapInstance = null;
-        let mapMarkersLayer = null;
-
-        // --- 4. INITIALISATION & PERSISTANCE LOCALSTORAGE ---
-        function loadState() {
-            try {
-                const saved = localStorage.getItem('notre_livre_souvenirs_v1');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    state.memories = parsed.memories || [...DEFAULT_MEMORIES];
-                    state.startDate = parsed.startDate || '2024-01-14';
-                    state.loveNotes = parsed.loveNotes || [...DEFAULT_LOVE_NOTES];
-                } else {
-                    state.memories = [...DEFAULT_MEMORIES];
-                }
-            } catch (e) {
-                console.error("Erreur lecture localStorage", e);
-                state.memories = [...DEFAULT_MEMORIES];
-            }
+      const points = [];
+      NOS_SOUVENIRS.forEach(s => {
+        if (s.coords) {
+          points.push(s.coords);
+          L.marker(s.coords, { icon: heartIcon })
+            .addTo(map)
+            .bindPopup(`<strong>${s.emoji} ${s.lieu}</strong><br><em>${s.date}</em><br>${s.titre}`);
         }
+      });
 
-        function saveState() {
-            try {
-                localStorage.setItem('notre_livre_souvenirs_v1', JSON.stringify({
-                    memories: state.memories,
-                    startDate: state.startDate,
-                    loveNotes: state.loveNotes
-                }));
-            } catch (e) {
-                showToast("Espace de stockage plein. Pense à exporter en JSON ou réduire la taille des photos.", "error");
-            }
+      // Relie vos destinations par un tracé rose pointillé
+      if (points.length > 1) {
+        L.polyline(points, { color: '#E11D74', weight: 3, dashArray: '6, 8' }).addTo(map);
+      }
+    }
+
+    // Navigation par onglets
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
+
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById(target).classList.add("active");
+
+        if (target === "carte") {
+          setTimeout(initMap, 100);
         }
-
-        function populateCityDatalist() {
-            const datalist = document.getElementById('french-cities-list');
-            datalist.innerHTML = Object.keys(FRENCH_CITIES).sort().map(city => `<option value="${city}">`).join('');
-        }
-
-        // --- 5. NAVIGATION PAR ONGLETS ---
-        function switchTab(tabName) {
-            state.activeTab = tabName;
-            
-            // Cacher toutes les vues
-            ['timeline', 'gallery', 'map', 'stats'].forEach(id => {
-                document.getElementById(`view-${id}`).classList.add('hidden');
-                const btn = document.getElementById(`tab-${id}`);
-                btn.className = 'tab-btn px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2 bg-white text-espresso border border-sand hover:border-terracotta/50 cursor-pointer';
-            });
-
-            // Afficher la vue active
-            document.getElementById(`view-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`tab-${tabName}`);
-            activeBtn.className = 'tab-btn px-4 py-2 rounded-full text-sm font-medium transition flex items-center gap-2 bg-terracotta text-white shadow-sm cursor-pointer';
-
-            if (tabName === 'timeline') renderTimeline();
-            if (tabName === 'gallery') renderGallery();
-            if (tabName === 'map') {
-                setTimeout(() => {
-                    initOrUpdateMap();
-                }, 80);
-            }
-            if (tabName === 'stats') renderStats();
-        }
-
-        // --- 6. RENDU DE LA CHRONOLOGIE ---
-        function renderTimeline() {
-            const container = document.getElementById('timeline-container');
-            
-            if (state.memories.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white border border-sand rounded-2xl p-12 text-center">
-                        <p class="font-serif text-2xl text-espresso mb-2">Votre livre est prêt à être écrit...</p>
-                        <p class="text-sm text-warmgray mb-5">Clique sur « Ajouter un souvenir » en haut à droite pour créer votre première page !</p>
-                        <button onclick="openMemoryModal()" class="bg-terracotta text-white text-sm font-medium px-5 py-2.5 rounded-full">
-                            + Créer notre premier souvenir
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = state.memories.map((mem, memIndex) => {
-                // Génération des Polaroids
-                const photosHTML = (mem.photos || []).map((photo, pIndex) => {
-                    const angles = [-2.2, 1.6, -1.2, 2.1, -1.8, 1.3];
-                    const rot = angles[(memIndex + pIndex) % angles.length];
-                    return `
-                        <div onclick="openLightbox('${photo.url.replace(/'/g, "\\'")}', '${(photo.caption || '').replace(/'/g, "\\'")}', '${mem.title.replace(/'/g, "\\'")} • ${mem.date}')"
-                             style="transform: rotate(${rot}deg);"
-                             class="polaroid-card rounded-xs cursor-pointer flex flex-col justify-between">
-                            <div class="aspect-square w-full overflow-hidden bg-cream">
-                                <img src="${photo.url}" alt="${photo.caption || mem.title}"
-                                     onerror="this.src='https://placehold.co/400x400/FAF6F0/B57363?text=Souvenir+♡'"
-                                     class="w-full h-full object-cover">
-                            </div>
-                            <p class="font-handwriting text-center text-lg text-espresso mt-2.5 truncate px-1">
-                                ${photo.caption || 'Instant précieux'}
-                            </p>
-                        </div>
-                    `;
-                }).join('');
-
-                // Bouton "+ Ajouter" une photo directement dans la grille Polaroid
-                const addPhotoCardHTML = `
-                    <button onclick="openQuickPhotoModal('${mem.id}')"
-                        class="border-2 border-dashed border-terracotta/40 bg-terracottaLight/40 hover:bg-terracottaLight/80 rounded-xl flex flex-col items-center justify-center min-h-[175px] p-4 text-terracotta transition cursor-pointer group">
-                        <div class="w-10 h-10 rounded-full bg-white/80 flex items-center justify-center mb-2 group-hover:scale-110 transition">
-                            <i data-lucide="camera" class="w-5 h-5"></i>
-                        </div>
-                        <span class="text-xs font-semibold">Ajouter</span>
-                    </button>
-                `;
-
-                // Tags pastel terracotta
-                const tagsHTML = (mem.tags || []).map(tag => `
-                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-terracottaLight text-terracotta">
-                        ${tag}
-                    </span>
-                `).join('');
-
-                return `
-                    <article class="bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-xs transition hover:shadow-md">
-                        <!-- En-tête de la carte -->
-                        <div class="flex items-start justify-between border-b border-sand/70 pb-4">
-                            <div>
-                                <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-espresso flex items-center gap-2.5">
-                                    <span>${mem.emoji || '✨'}</span>
-                                    <span>${mem.title}</span>
-                                </h2>
-                                <div class="flex flex-wrap items-center gap-2 mt-1 text-xs tracking-[0.15em] uppercase text-warmgray font-medium">
-                                    <span>${mem.date}</span>
-                                    ${mem.city ? `<span>•</span><span class="text-terracotta flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i>${mem.city}</span>` : ''}
-                                </div>
-                            </div>
-                            <button onclick="playMemoryChime()" title="Écouter une note douce pour ce souvenir"
-                                class="w-9 h-9 rounded-full bg-cream hover:bg-terracottaLight text-terracotta flex items-center justify-center transition shrink-0">
-                                <i data-lucide="music" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-
-                        <!-- Petit mot / Citation en italique -->
-                        <blockquote class="font-serif italic text-lg sm:text-xl text-espresso/90 my-5 leading-relaxed">
-                            "${mem.quote}"
-                        </blockquote>
-
-                        <!-- Grille des Polaroids -->
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 sm:gap-5 my-5 items-stretch">
-                            ${photosHTML}
-                            ${addPhotoCardHTML}
-                        </div>
-
-                        <!-- Tags -->
-                        <div class="flex flex-wrap gap-2 mt-4">
-                            ${tagsHTML}
-                        </div>
-
-                        <!-- Pied de carte : Modifier / Supprimer -->
-                        <div class="flex items-center justify-end gap-2.5 border-t border-sand/70 mt-6 pt-4">
-                            <button onclick="openMemoryModal('${mem.id}')"
-                                class="px-3.5 py-1.5 rounded-full border border-sand hover:border-terracotta text-xs font-medium text-espresso flex items-center gap-1.5 transition cursor-pointer">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5 text-terracotta"></i>
-                                <span>Modifier</span>
-                            </button>
-                            <button onclick="confirmDeleteMemory('${mem.id}', this)"
-                                class="px-3.5 py-1.5 rounded-full border border-sand hover:border-red-300 hover:bg-red-50 text-xs font-medium text-warmgray hover:text-red-600 flex items-center gap-1.5 transition cursor-pointer">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                <span>Supprimer</span>
-                            </button>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        // --- 7. RENDU DE LA GALERIE PHOTOS ---
-        function renderGallery() {
-            const filtersContainer = document.getElementById('gallery-filters');
-            const gridContainer = document.getElementById('gallery-grid');
-
-            // Collecter tous les tags uniques
-            const allTags = new Set(['Tous']);
-            state.memories.forEach(m => (m.tags || []).forEach(t => allTags.add(t)));
-
-            filtersContainer.innerHTML = Array.from(allTags).map(tag => {
-                const isActive = state.galleryFilter === tag;
-                return `
-                    <button onclick="setGalleryFilter('${tag.replace(/'/g, "\\'")}')"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${isActive ? 'bg-terracotta text-white' : 'bg-cream text-espresso hover:bg-sand/50'}">
-                        ${tag}
-                    </button>
-                `;
-            }).join('');
-
-            // Collecter toutes les photos filtrées
-            let allPhotos = [];
-            state.memories.forEach(mem => {
-                const matchesFilter = state.galleryFilter === 'Tous' || (mem.tags || []).includes(state.galleryFilter);
-                if (matchesFilter && mem.photos) {
-                    mem.photos.forEach(p => {
-                        allPhotos.push({ ...p, memTitle: mem.title, memDate: mem.date });
-                    });
-                }
-            });
-
-            if (allPhotos.length === 0) {
-                gridContainer.innerHTML = `<p class="col-span-full text-center text-sm text-warmgray py-10">Aucune photo dans cette catégorie pour le moment.</p>`;
-                return;
-            }
-
-            gridContainer.innerHTML = allPhotos.map((photo, idx) => {
-                const angles = [-2, 1.8, -1.4, 2.2, -1.1, 1.5];
-                const rot = angles[idx % angles.length];
-                return `
-                    <div onclick="openLightbox('${photo.url.replace(/'/g, "\\'")}', '${(photo.caption || '').replace(/'/g, "\\'")}', '${photo.memTitle.replace(/'/g, "\\'")} • ${photo.memDate}')"
-                         style="transform: rotate(${rot}deg);"
-                         class="polaroid-card rounded-xs cursor-pointer flex flex-col justify-between">
-                        <div class="aspect-square w-full overflow-hidden bg-cream">
-                            <img src="${photo.url}" alt="${photo.caption || photo.memTitle}"
-                                 onerror="this.src='https://placehold.co/400x400/FAF6F0/B57363?text=Souvenir+♡'"
-                                 class="w-full h-full object-cover">
-                        </div>
-                        <div class="mt-2.5 text-center">
-                            <p class="font-handwriting text-lg text-espresso truncate">${photo.caption || photo.memTitle}</p>
-                            <p class="text-[10px] uppercase tracking-wider text-warmgray">${photo.memTitle}</p>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function setGalleryFilter(tag) {
-            state.galleryFilter = tag;
-            renderGallery();
-        }
-
-        // --- 8. CARTE INTERACTIVE DE LA FRANCE (LEAFLET.JS) ---
-        function initOrUpdateMap() {
-            const mapEl = document.getElementById('france-map');
-            if (!mapEl) return;
-
-            if (!mapInstance) {
-                // Centré sur la France
-                mapInstance = L.map('france-map').setView([46.603354, 1.888334], 6);
-
-                // Fond de carte clair et élégant CartoDB Positron
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-                    attribution: '&copy; OpenStreetMap &copy; CARTO',
-                    subdomains: 'abcd',
-                    maxZoom: 18
-                }).addTo(mapInstance);
-
-                mapMarkersLayer = L.layerGroup().addTo(mapInstance);
-
-                // Clic sur la carte pour ajouter directement un souvenir à ces coordonnées
-                mapInstance.on('click', function(e) {
-                    openMemoryModal();
-                    document.getElementById('mem-lat').value = e.latlng.lat.toFixed(4);
-                    document.getElementById('mem-lng').value = e.latlng.lng.toFixed(4);
-                    showToast("Coordonnées sélectionnées sur la carte ! Complète ton souvenir ♡");
-                });
-            }
-
-            mapInstance.invalidateSize();
-            mapMarkersLayer.clearLayers();
-
-            // Icône cœur terracotta personnalisée
-            const heartIcon = L.divIcon({
-                className: 'custom-heart-pin',
-                html: `<div style="background:#B57363; color:white; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2.5px solid white; box-shadow:0 4px 12px rgba(181,115,99,0.5); font-size:15px;">♥</div>`,
-                iconSize: [32, 32],
-                iconAnchor: [16, 16],
-                popupAnchor: [0, -16]
-            });
-
-            const validCoords = [];
-            // Trier chronologiquement (du plus ancien au plus récent pour tracer le chemin)
-            const chronological = [...state.memories].reverse();
-
-            chronological.forEach(mem => {
-                if (mem.lat && mem.lng) {
-                    const lat = parseFloat(mem.lat);
-                    const lng = parseFloat(mem.lng);
-                    if (!isNaN(lat) && !isNaN(lng)) {
-                        validCoords.push([lat, lng]);
-
-                        const coverPhoto = (mem.photos && mem.photos.length > 0)
-                            ? `<img src="${mem.photos[0].url}" class="w-full h-28 object-cover rounded-lg mb-2" onerror="this.style.display='none'">`
-                            : '';
-
-                        const popupContent = `
-                            <div class="w-52 p-1 font-sans">
-                                ${coverPhoto}
-                                <div class="text-[10px] uppercase tracking-wider text-[#8A7B75] font-semibold">${mem.date} • ${mem.city || 'France'}</div>
-                                <div class="font-serif text-lg font-bold text-[#3A2E2A] leading-tight my-0.5">${mem.emoji || ''} ${mem.title}</div>
-                                <p class="font-serif italic text-xs text-[#3A2E2A]/85 line-clamp-3 mt-1">"${mem.quote}"</p>
-                            </div>
-                        `;
-
-                        L.marker([lat, lng], { icon: heartIcon })
-                            .bindPopup(popupContent)
-                            .addTo(mapMarkersLayer);
-                    }
-                }
-            });
-
-            // Tracé en pointillés romantiques reliant les étapes
-            if (validCoords.length > 1) {
-                L.polyline(validCoords, {
-                    color: '#B57363',
-                    weight: 2.5,
-                    opacity: 0.75,
-                    dashArray: '6, 8'
-                }).addTo(mapMarkersLayer);
-            }
-
-            document.getElementById('map-cities-count').textContent = `${validCoords.length} étape${validCoords.length > 1 ? 's' : ''} explorée${validCoords.length > 1 ? 's' : ''} ensemble`;
-        }
-
-        // --- 9. RENDU DE "NOS CHIFFRES" & COMPTEUR EN DIRECT ---
-        let liveCounterInterval = null;
-
-        function renderStats() {
-            document.getElementById('relationship-start-date').value = state.startDate;
-
-            // Nombre de souvenirs
-            document.getElementById('stat-memories').textContent = state.memories.length;
-
-            // Nombre de photos
-            const totalPhotos = state.memories.reduce((acc, m) => acc + (m.photos ? m.photos.length : 0), 0);
-            document.getElementById('stat-photos').textContent = totalPhotos;
-
-            // Villes uniques
-            const uniqueCities = new Set(state.memories.map(m => m.city).filter(Boolean));
-            document.getElementById('stat-cities').textContent = uniqueCities.size;
-
-            // Calcul approximatif des kilomètres parcourus entre les étapes (formule Haversine)
-            let totalKm = 0;
-            const coords = state.memories.filter(m => m.lat && m.lng).map(m => [parseFloat(m.lat), parseFloat(m.lng)]);
-            for (let i = 0; i < coords.length - 1; i++) {
-                totalKm += calculateDistanceKm(coords[i][0], coords[i][1], coords[i+1][0], coords[i+1][1]);
-            }
-            document.getElementById('stat-km').textContent = `${Math.round(totalKm)} km`;
-
-            // Lancer le compteur de temps en direct
-            updateLiveCounter();
-            if (liveCounterInterval) clearInterval(liveCounterInterval);
-            liveCounterInterval = setInterval(updateLiveCounter, 1000);
-        }
-
-        function updateLiveCounter() {
-            const start = new Date(state.startDate + 'T00:00:00');
-            const now = new Date();
-            const diffMs = Math.max(0, now - start);
-
-            const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-            const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
-            const seconds = Math.floor((diffMs / 1000) % 60);
-
-            document.getElementById('live-days-counter').textContent = `${days} jours`;
-            document.getElementById('live-time-detail').textContent = `${hours} heures, ${minutes} minutes et ${seconds} secondes ensemble ♡`;
-        }
-
-        function updateStartDate(val) {
-            if (!val) return;
-            state.startDate = val;
-            saveState();
-            updateLiveCounter();
-            showToast("Date de rencontre mise à jour ♡");
-        }
-
-        function calculateDistanceKm(lat1, lon1, lat2, lon2) {
-            const R = 6371;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                      Math.sin(dLon/2) * Math.sin(dLon/2);
-            return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-        }
-
-        // Boîte à petits mots doux
-        function pickRandomLoveNote() {
-            if (state.loveNotes.length === 0) return;
-            const display = document.getElementById('love-note-display');
-            const current = display.textContent.replace(/^"|"$/g, '');
-            let candidates = state.loveNotes.filter(n => n !== current);
-            if (candidates.length === 0) candidates = state.loveNotes;
-            const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-            display.textContent = `"${chosen}"`;
-        }
-
-        function openAddLoveNoteModal() {
-            document.getElementById('lovenote-modal').classList.remove('hidden');
-            document.getElementById('lovenote-modal').classList.add('flex');
-        }
-
-        function closeAddLoveNoteModal() {
-            document.getElementById('lovenote-modal').classList.add('hidden');
-            document.getElementById('lovenote-modal').classList.remove('flex');
-        }
-
-        function saveNewLoveNote() {
-            const text = document.getElementById('new-lovenote-text').value.trim();
-            if (!text) return;
-            state.loveNotes.push(text);
-            saveState();
-            document.getElementById('love-note-display').textContent = `"${text}"`;
-            document.getElementById('new-lovenote-text').value = '';
-            closeAddLoveNoteModal();
-            showToast("Petit mot glissé dans la boîte ♡");
-        }
-
-        // --- 10. MODALE AJOUT / ÉDITION DE SOUVENIR ---
-        function openMemoryModal(editId = null) {
-            const modal = document.getElementById('memory-modal');
-            const form = document.getElementById('memory-form');
-            form.reset();
-            modalPhotos = [];
-
-            if (editId) {
-                const mem = state.memories.find(m => m.id === editId);
-                if (mem) {
-                    document.getElementById('modal-title').textContent = "Modifier ce souvenir";
-                    document.getElementById('mem-id').value = mem.id;
-                    document.getElementById('mem-emoji').value = mem.emoji || '✨';
-                    document.getElementById('mem-title').value = mem.title;
-                    document.getElementById('mem-date').value = mem.date;
-                    document.getElementById('mem-city').value = mem.city || '';
-                    document.getElementById('mem-lat').value = mem.lat || '';
-                    document.getElementById('mem-lng').value = mem.lng || '';
-                    document.getElementById('mem-quote').value = mem.quote;
-                    document.getElementById('mem-tags').value = (mem.tags || []).join(', ');
-                    modalPhotos = JSON.parse(JSON.stringify(mem.photos || []));
-                }
-            } else {
-                document.getElementById('modal-title').textContent = "Ajouter un souvenir";
-                document.getElementById('mem-id').value = '';
-                document.getElementById('mem-emoji').value = '✨';
-            }
-
-            renderModalPhotosPreview();
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeMemoryModal() {
-            const modal = document.getElementById('memory-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function autoFillCoordinates(cityName) {
-            const clean = cityName.trim();
-            if (FRENCH_CITIES[clean]) {
-                document.getElementById('mem-lat').value = FRENCH_CITIES[clean][0];
-                document.getElementById('mem-lng').value = FRENCH_CITIES[clean][1];
-            }
-        }
-
-        // Compression d'image locale avant stockage Base64 (évite de saturer localStorage)
-        function compressImageFile(file, callback) {
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 800;
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > MAX_WIDTH) {
-                        height *= MAX_WIDTH / width;
-                        width = MAX_WIDTH;
-                    }
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    callback(canvas.toDataURL('image/jpeg', 0.78));
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function handleModalPhotoUpload(event) {
-            const files = Array.from(event.target.files);
-            files.forEach(file => {
-                compressImageFile(file, (dataUrl) => {
-                    const caption = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
-                    modalPhotos.push({ url: dataUrl, caption: caption });
-                    renderModalPhotosPreview();
-                });
-            });
-            event.target.value = '';
-        }
-
-        function addPhotoUrlToModal() {
-            const urlInput = document.getElementById('mem-photo-url-input');
-            const capInput = document.getElementById('mem-photo-caption-input');
-            const url = urlInput.value.trim();
-            if (!url) return;
-            modalPhotos.push({ url: url, caption: capInput.value.trim() || 'Souvenir' });
-            urlInput.value = '';
-            capInput.value = '';
-            renderModalPhotosPreview();
-        }
-
-        function removeModalPhoto(index) {
-            modalPhotos.splice(index, 1);
-            renderModalPhotosPreview();
-        }
-
-        function updateModalPhotoCaption(index, newCaption) {
-            modalPhotos[index].caption = newCaption;
-        }
-
-        function renderModalPhotosPreview() {
-            const container = document.getElementById('modal-photos-preview');
-            if (modalPhotos.length === 0) {
-                container.innerHTML = `<p class="col-span-full text-xs text-warmgray italic py-2">Aucune photo ajoutée pour l'instant.</p>`;
-                return;
-            }
-            container.innerHTML = modalPhotos.map((p, i) => `
-                <div class="relative bg-cream border border-sand rounded-lg p-1.5">
-                    <button type="button" onclick="removeModalPhoto(${i})"
-                        class="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center shadow">×</button>
-                    <img src="${p.url}" class="w-full h-20 object-cover rounded-xs mb-1">
-                    <input type="text" value="${(p.caption || '').replace(/"/g, '&quot;')}"
-                        onchange="updateModalPhotoCaption(${i}, this.value)"
-                        class="w-full bg-white border border-sand rounded px-1.5 py-0.5 text-[11px] font-handwriting text-espresso">
-                </div>
-            `).join('');
-        }
-
-        function saveMemory(event) {
-            event.preventDefault();
-            const id = document.getElementById('mem-id').value;
-            const tagsRaw = document.getElementById('mem-tags').value;
-            const tags = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
-
-            const memoryObj = {
-                id: id || 'mem-' + Date.now(),
-                emoji: document.getElementById('mem-emoji').value.trim() || '✨',
-                title: document.getElementById('mem-title').value.trim(),
-                date: document.getElementById('mem-date').value.trim().toUpperCase(),
-                city: document.getElementById('mem-city').value.trim(),
-                lat: document.getElementById('mem-lat').value ? parseFloat(document.getElementById('mem-lat').value) : null,
-                lng: document.getElementById('mem-lng').value ? parseFloat(document.getElementById('mem-lng').value) : null,
-                quote: document.getElementById('mem-quote').value.trim(),
-                tags: tags,
-                photos: modalPhotos
-            };
-
-            if (id) {
-                const idx = state.memories.findIndex(m => m.id === id);
-                if (idx !== -1) state.memories[idx] = memoryObj;
-                showToast("Souvenir modifié avec succès ✨");
-            } else {
-                state.memories.unshift(memoryObj);
-                showToast("Nouveau souvenir ajouté au livre ♡");
-            }
-
-            saveState();
-            closeMemoryModal();
-            switchTab(state.activeTab);
-        }
-
-        // Suppression en 2 clics (sans confirm() natif)
-        function confirmDeleteMemory(id, btnElement) {
-            if (btnElement.dataset.confirming === 'true') {
-                state.memories = state.memories.filter(m => m.id !== id);
-                saveState();
-                renderTimeline();
-                showToast("Souvenir retiré du livre.");
-            } else {
-                btnElement.dataset.confirming = 'true';
-                btnElement.innerHTML = `<span>Cliquer pour confirmer</span>`;
-                btnElement.classList.add('bg-red-500', 'text-white', 'border-red-500');
-                setTimeout(() => {
-                    if (btnElement) {
-                        btnElement.dataset.confirming = 'false';
-                        btnElement.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Supprimer</span>`;
-                        btnElement.classList.remove('bg-red-500', 'text-white', 'border-red-500');
-                        lucide.createIcons();
-                    }
-                }, 3000);
-            }
-        }
-
-        // --- 11. AJOUT RAPIDE D'UNE PHOTO SUR UNE CARTE ---
-        function openQuickPhotoModal(memId) {
-            document.getElementById('quick-photo-mem-id').value = memId;
-            document.getElementById('quick-photo-url').value = '';
-            document.getElementById('quick-photo-caption').value = '';
-            document.getElementById('quick-file-name').classList.add('hidden');
-            quickPhotoDataUrl = null;
-            document.getElementById('quick-photo-modal').classList.remove('hidden');
-            document.getElementById('quick-photo-modal').classList.add('flex');
-        }
-
-        function closeQuickPhotoModal() {
-            document.getElementById('quick-photo-modal').classList.add('hidden');
-            document.getElementById('quick-photo-modal').classList.remove('flex');
-        }
-
-        function previewQuickFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            compressImageFile(file, (dataUrl) => {
-                quickPhotoDataUrl = dataUrl;
-                const label = document.getElementById('quick-file-name');
-                label.textContent = `Photo prête : ${file.name}`;
-                label.classList.remove('hidden');
-            });
-        }
-
-        function saveQuickPhoto() {
-            const memId = document.getElementById('quick-photo-mem-id').value;
-            const url = quickPhotoDataUrl || document.getElementById('quick-photo-url').value.trim();
-            const caption = document.getElementById('quick-photo-caption').value.trim() || 'Instant précieux';
-
-            if (!url) {
-                showToast("Choisis une photo ou colle un lien d'image.", "error");
-                return;
-            }
-
-            const mem = state.memories.find(m => m.id === memId);
-            if (mem) {
-                if (!mem.photos) mem.photos = [];
-                mem.photos.push({ url, caption });
-                saveState();
-                renderTimeline();
-                showToast("Nouveau Polaroid ajouté ♡");
-            }
-            closeQuickPhotoModal();
-        }
-
-        // --- 12. LIGHTBOX POLAROID ---
-        function openLightbox(url, caption, meta) {
-            document.getElementById('lightbox-img').src = url;
-            document.getElementById('lightbox-caption').textContent = caption || 'Souvenir à deux';
-            document.getElementById('lightbox-meta').textContent = meta || '';
-            const lb = document.getElementById('lightbox-modal');
-            lb.classList.remove('hidden');
-            lb.classList.add('flex');
-        }
-
-        function closeLightbox(event, force = false) {
-            if (force || event.target.id === 'lightbox-modal') {
-                const lb = document.getElementById('lightbox-modal');
-                lb.classList.add('hidden');
-                lb.classList.remove('flex');
-            }
-        }
-
-        // --- 13. LECTEUR DE MUSIQUE ROMANTIQUE (WEB AUDIO API) ---
-        let audioCtx = null;
-        let isMusicPlaying = false;
-        let musicInterval = null;
-        let currentTrack = 0;
-        let noteStep = 0;
-
-        // Mélodies douces au piano / boîte à musique (fréquences en Hz)
-        const MELODIES = [
-            // 0: Valse douce (style Amélie)
-            [329.63, 493.88, 523.25, 493.88, 392.00, 493.88, 523.25, 493.88, 293.66, 440.00, 493.88, 440.00, 349.23, 440.00, 493.88, 440.00],
-            // 1: Clair de lune arpégé
-            [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63, 220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 261.63],
-            // 2: Boîte à musique tendre
-            [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 493.88, 587.33, 783.99, 587.33, 523.25, 659.25, 783.99, 1046.50]
-        ];
-
-        function playSoftNote(freq, duration = 0.8) {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-
-            osc.type = currentTrack === 2 ? 'sine' : 'triangle';
-            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.07, audioCtx.currentTime + 0.06);
-            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start();
-            osc.stop(audioCtx.currentTime + duration);
-        }
-
-        function toggleMusic() {
-            const icon = document.getElementById('music-icon');
-            if (isMusicPlaying) {
-                isMusicPlaying = false;
-                clearInterval(musicInterval);
-                icon.setAttribute('data-lucide', 'play');
-                lucide.createIcons();
-            } else {
-                isMusicPlaying = true;
-                icon.setAttribute('data-lucide', 'pause');
-                lucide.createIcons();
-                startMelodyLoop();
-            }
-        }
-
-        function startMelodyLoop() {
-            if (musicInterval) clearInterval(musicInterval);
-            const notes = MELODIES[currentTrack];
-            musicInterval = setInterval(() => {
-                if (!isMusicPlaying) return;
-                const freq = notes[noteStep % notes.length];
-                playSoftNote(freq, 0.9);
-                noteStep++;
-                const pct = ((noteStep % notes.length) / notes.length) * 100;
-                document.getElementById('music-progress').style.width = `${pct}%`;
-            }, 460);
-        }
-
-        function changeTrack(trackIndex) {
-            currentTrack = parseInt(trackIndex, 10);
-            noteStep = 0;
-            if (isMusicPlaying) {
-                startMelodyLoop();
-            }
-        }
-
-        function playMemoryChime() {
-            playSoftNote(523.25, 0.5);
-            setTimeout(() => playSoftNote(659.25, 0.7), 160);
-            setTimeout(() => playSoftNote(783.99, 0.9), 320);
-        }
-
-        // --- 14. EXPORT / IMPORT JSON (POUR SAUVEGARDE & GITHUB) ---
-        function exportDataJSON() {
-            const dataStr = JSON.stringify({
-                memories: state.memories,
-                startDate: state.startDate,
-                loveNotes: state.loveNotes
-            }, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `notre-livre-de-souvenirs-${new Date().toISOString().slice(0,10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast("Fichier JSON téléchargé ! Tu peux le garder précieusement.");
-        }
-
-        function importDataJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed.memories && Array.isArray(parsed.memories)) {
-                        state.memories = parsed.memories;
-                        if (parsed.startDate) state.startDate = parsed.startDate;
-                        if (parsed.loveNotes) state.loveNotes = parsed.loveNotes;
-                        saveState();
-                        switchTab(state.activeTab);
-                        showToast("Souvenirs importés avec succès ♡");
-                    } else {
-                        showToast("Format de fichier JSON invalide.", "error");
-                    }
-                } catch (err) {
-                    showToast("Erreur lors de la lecture du fichier.", "error");
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        function resetDemoData() {
-            state.memories = [...DEFAULT_MEMORIES];
-            state.loveNotes = [...DEFAULT_LOVE_NOTES];
-            saveState();
-            switchTab(state.activeTab);
-            showToast("Souvenirs d'exemple restaurés.");
-        }
-
-        // --- 15. SYSTÈME DE NOTIFICATIONS TOAST ---
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bg = type === 'error' ? 'bg-red-600 text-white' : 'bg-espresso text-cream';
-            toast.className = `${bg} px-4 py-3 rounded-2xl shadow-lg text-xs font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300`;
-            toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '♡'}</span><span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        }
-
-        // --- DÉMARRAGE ---
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            populateCityDatalist();
-            renderTimeline();
-            lucide.createIcons();
-        });
-    </script>
+      });
+    });
+
+    // Filtres du journal
+    document.querySelectorAll(".filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        renderJournal(chip.dataset.filter);
+      });
+    });
+
+    // Lecteur Audio
+    const audio = document.getElementById("bgMusic");
+    const playBtn = document.getElementById("playBtn");
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play();
+        playBtn.textContent = "⏸";
+      } else {
+        audio.pause();
+        playBtn.textContent = "▶";
+      }
+    });
+
+    // Initialisation
+    renderJournal();
+    renderGallery();
+    renderStats();
+  </script>
 </body>
 </html>
