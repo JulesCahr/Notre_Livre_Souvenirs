@@ -5,18 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Notre Journal — Chaque jour, une histoire</title>
 
-  <!-- Polices élégantes : Fraunces (éditorial) & Plus Jakarta Sans (moderne) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Carte interactive Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <style>
     :root {
-      /* Palette tendance Rose Pastel & Jaune Beurre */
       --bg-cream: #FFFDF9;
       --pink-soft: #FFE4EC;
       --pink-mid: #F9A8D4;
@@ -26,8 +23,8 @@
       --yellow-warm: #F59E0B;
       --text-dark: #3B2832;
       --text-muted: #7C636F;
-      --card-bg: rgba(255, 255, 255, 0.85);
-      --border-soft: rgba(244, 114, 182, 0.22);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --border-soft: rgba(244, 114, 182, 0.25);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -44,14 +41,12 @@
       line-height: 1.6;
     }
 
-    h1, h2, h3, .serif {
-      font-family: 'Fraunces', serif;
-    }
+    h1, h2, h3, .serif { font-family: 'Fraunces', serif; }
 
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 2.5rem 1.25rem 5rem;
+      padding: 2.2rem 1.25rem 5rem;
     }
 
     /* En-tête */
@@ -61,13 +56,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 1.25rem;
-      margin-bottom: 2rem;
+      margin-bottom: 1.8rem;
     }
 
     .brand h1 {
-      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
       font-weight: 600;
-      color: var(--text-dark);
       display: flex;
       align-items: center;
       gap: 0.6rem;
@@ -81,26 +75,33 @@
       margin-top: 0.2rem;
     }
 
-    /* Lecteur Musique Pill */
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Lecteur Musique */
     .music-player {
       display: flex;
       align-items: center;
       gap: 0.75rem;
       background: linear-gradient(135deg, var(--pink-soft), var(--yellow-soft));
       border: 1px solid var(--border-soft);
-      padding: 0.55rem 1.1rem;
+      padding: 0.5rem 1rem;
       border-radius: 999px;
       box-shadow: 0 8px 20px -6px rgba(225, 29, 116, 0.15);
     }
 
     .music-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       border: none;
       background: var(--pink-accent);
       color: white;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -108,21 +109,54 @@
     }
 
     .music-btn:hover { transform: scale(1.08); }
+    .music-info { font-size: 0.8rem; line-height: 1.2; }
+    .music-info strong { display: block; }
+    .music-info span { color: var(--text-muted); font-size: 0.72rem; }
 
-    .music-info {
-      font-size: 0.82rem;
-      line-height: 1.25;
+    /* Bouton Mode Édition */
+    .btn-primary {
+      background: linear-gradient(135deg, #F472B6, #FB7185);
+      color: white;
+      border: none;
+      padding: 0.65rem 1.2rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 8px 18px -4px rgba(244, 114, 182, 0.45);
+      transition: transform 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
     }
 
-    .music-info strong { display: block; color: var(--text-dark); }
-    .music-info span { color: var(--text-muted); font-size: 0.74rem; }
+    .btn-primary:hover { transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: white;
+      color: var(--text-dark);
+      border: 1px solid var(--border-soft);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-secondary:hover { background: var(--yellow-soft); }
 
     /* Navigation par onglets */
     .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
-      margin-bottom: 2.2rem;
+      margin-bottom: 2rem;
     }
 
     .tab-btn {
@@ -130,10 +164,10 @@
       background: rgba(255, 255, 255, 0.75);
       backdrop-filter: blur(8px);
       color: var(--text-dark);
-      padding: 0.6rem 1.2rem;
+      padding: 0.6rem 1.15rem;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.25s ease;
@@ -142,10 +176,7 @@
       gap: 0.45rem;
     }
 
-    .tab-btn:hover {
-      background: var(--yellow-soft);
-      transform: translateY(-1px);
-    }
+    .tab-btn:hover { background: var(--yellow-soft); transform: translateY(-1px); }
 
     .tab-btn.active {
       background: linear-gradient(135deg, #F472B6, #FB7185);
@@ -154,13 +185,17 @@
       box-shadow: 0 8px 18px -4px rgba(244, 114, 182, 0.45);
     }
 
-    /* Filtre rapide par catégorie */
-    .filter-bar {
+    /* Barre d'actions sous les onglets */
+    .section-toolbar {
       display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
+      justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
     }
+
+    .filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
     .filter-chip {
       font-size: 0.78rem;
@@ -180,12 +215,8 @@
       font-weight: 700;
     }
 
-    /* Cartes Journal (Timeline) */
-    .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 2rem;
-    }
+    /* Cartes Journal */
+    .timeline { display: flex; flex-direction: column; gap: 2rem; }
 
     .entry-card {
       background: var(--card-bg);
@@ -194,11 +225,6 @@
       border-radius: 24px;
       padding: 1.8rem;
       box-shadow: 0 12px 32px -10px rgba(59, 40, 50, 0.07);
-      transition: transform 0.25s ease;
-    }
-
-    .entry-card:hover {
-      transform: translateY(-3px);
     }
 
     .entry-header {
@@ -213,7 +239,7 @@
     }
 
     .entry-title {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 600;
       display: flex;
       align-items: center;
@@ -221,10 +247,9 @@
     }
 
     .entry-date {
-      display: inline-block;
       font-size: 0.75rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       background: var(--yellow-soft);
       color: #92400E;
@@ -235,12 +260,12 @@
     .entry-note {
       font-family: 'Fraunces', serif;
       font-style: italic;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       color: #4A3540;
       margin-bottom: 1.4rem;
     }
 
-    /* Grille Polaroids avec scotch Washi Tape */
+    /* Polaroids */
     .polaroid-row {
       display: flex;
       flex-wrap: wrap;
@@ -262,7 +287,6 @@
     .polaroid:nth-child(even) { transform: rotate(2deg); }
     .polaroid:hover { transform: rotate(0deg) scale(1.06); z-index: 5; }
 
-    /* Ruban Washi Tape décoratif */
     .polaroid::before {
       content: "";
       position: absolute;
@@ -271,13 +295,11 @@
       transform: translateX(-50%) rotate(-3deg);
       width: 58px;
       height: 18px;
-      background: rgba(253, 224, 71, 0.75);
-      border-left: 2px dotted rgba(255,255,255,0.6);
-      border-right: 2px dotted rgba(255,255,255,0.6);
+      background: rgba(253, 224, 71, 0.78);
     }
 
     .polaroid:nth-child(even)::before {
-      background: rgba(249, 168, 212, 0.75);
+      background: rgba(249, 168, 212, 0.78);
       transform: translateX(-50%) rotate(3deg);
     }
 
@@ -299,12 +321,19 @@
       margin-top: 0.55rem;
     }
 
-    /* Tags */
-    .tags {
+    /* Tags & Boutons de carte */
+    .card-footer {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.8rem;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(244, 114, 182, 0.14);
     }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 
     .tag {
       font-size: 0.75rem;
@@ -315,21 +344,74 @@
       color: #BE185D;
     }
 
-    .tag:nth-child(even) {
-      background: var(--yellow-soft);
-      color: #B45309;
+    .tag:nth-child(even) { background: var(--yellow-soft); color: #B45309; }
+
+    .card-actions { display: flex; gap: 0.45rem; }
+
+    .btn-mini {
+      background: white;
+      border: 1px solid var(--border-soft);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-dark);
+      transition: all 0.2s;
     }
 
-    /* Sections masquées par onglet */
+    .btn-mini:hover { background: var(--pink-soft); }
+    .btn-mini.danger:hover { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; }
+
+    /* Hôtels */
+    .hotels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.6rem;
+    }
+
+    .hotel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px -10px rgba(59, 40, 50, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hotel-cover {
+      position: relative;
+      height: 195px;
+      background: linear-gradient(135deg, var(--pink-soft), var(--yellow-soft));
+    }
+
+    .hotel-cover img { width: 100%; height: 100%; object-fit: cover; }
+
+    .hotel-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--pink-accent);
+    }
+
+    .hotel-body { padding: 1.35rem; flex: 1; display: flex; flex-direction: column; }
+    .hotel-meta { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #B45309; margin-bottom: 0.25rem; }
+    .hotel-name { font-size: 1.3rem; font-weight: 600; margin-bottom: 0.6rem; }
+    .hotel-review { font-family: 'Fraunces', serif; font-style: italic; font-size: 0.96rem; color: #4A3540; margin-bottom: 1rem; flex: 1; }
+    .hotel-highlight { background: var(--yellow-soft); border-radius: 12px; padding: 0.55rem 0.85rem; font-size: 0.8rem; color: #78350F; font-weight: 600; margin-bottom: 0.85rem; }
+
+    /* Sections */
     .view-section { display: none; }
     .view-section.active { display: block; animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Carte de France */
+    /* Carte */
     #france-map {
       height: 480px;
       width: 100%;
@@ -351,47 +433,113 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.2);
     }
 
-    /* Galerie complète */
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 1.5rem;
-    }
-
+    /* Galerie */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.5rem; }
     .gallery-grid .polaroid { width: 100%; }
 
-    /* Nos Chiffres */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .stat-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 22px;
-      padding: 1.6rem;
-      text-align: center;
-    }
-
+    /* Chiffres */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; }
+    .stat-card { background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 22px; padding: 1.6rem; text-align: center; }
     .stat-card:nth-child(odd) { background: linear-gradient(160deg, #FFFFFF, #FFF0F5); }
     .stat-card:nth-child(even) { background: linear-gradient(160deg, #FFFFFF, #FEFCE8); }
+    .stat-number { font-family: 'Fraunces', serif; font-size: 2.3rem; font-weight: 600; color: var(--pink-accent); margin-bottom: 0.3rem; }
+    .stat-card:nth-child(even) .stat-number { color: #D97706; }
+    .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
 
-    .stat-number {
-      font-family: 'Fraunces', serif;
-      font-size: 2.3rem;
-      font-weight: 600;
-      color: var(--pink-accent);
-      margin-bottom: 0.3rem;
+    /* Barre de sauvegarde GitHub en bas */
+    .github-bar {
+      margin-top: 4rem;
+      padding: 1.3rem 1.6rem;
+      background: linear-gradient(135deg, rgba(255,228,236,0.85), rgba(254,249,195,0.85));
+      border: 1px dashed var(--pink-accent);
+      border-radius: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
     }
 
-    .stat-card:nth-child(even) .stat-number { color: #D97706; }
+    .github-bar p { font-size: 0.85rem; color: var(--text-dark); max-width: 560px; }
 
-    .stat-label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      font-weight: 500;
+    /* Fenêtres Modales (Formulaires d'édition) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 40, 50, 0.45);
+      backdrop-filter: blur(5px);
+      display: none;
+      place-items: center;
+      padding: 1rem;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      background: #FFFDF9;
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.8rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h2 { font-size: 1.45rem; margin-bottom: 1.2rem; color: var(--text-dark); }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.35rem; color: var(--text-dark); }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: white;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+
+    .photo-preview-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+    }
+
+    .photo-preview-item {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--pink-soft);
+    }
+
+    .photo-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-preview-item button {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: rgba(0,0,0,0.65);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.7rem;
+      margin-top: 1.4rem;
     }
   </style>
 </head>
@@ -401,27 +549,31 @@
     <!-- EN-TÊTE -->
     <header>
       <div class="brand">
-        <h1>♡ Notre livre de souvenirs</h1>
-        <p>Chaque date, un fou rire, une histoire</p>
+        <h1 id="siteTitleDisplay">♡ Notre livre de souvenirs</h1>
+        <p id="siteSubtitleDisplay">Chaque date, un fou rire, une histoire</p>
       </div>
 
-      <!-- LECTEUR MUSIQUE -->
-      <div class="music-player">
-        <button class="music-btn" id="playBtn" title="Lancer notre musique">▶</button>
-        <div class="music-info">
-          <strong id="songTitle">Notre Chanson 💕</strong>
-          <span>Clique pour écouter</span>
+      <div class="header-actions">
+        <!-- LECTEUR MUSIQUE -->
+        <div class="music-player">
+          <button class="music-btn" id="playBtn" title="Lancer notre musique">▶</button>
+          <div class="music-info">
+            <strong id="songTitle">Notre Chanson 💕</strong>
+            <span>Clique pour écouter</span>
+          </div>
+          <audio id="bgMusic" loop>
+            <source id="audioSource" src="musique/notre-chanson.mp3" type="audio/mpeg">
+          </audio>
         </div>
-        <!-- Mets ton fichier mp3 dans le dossier musique/ -->
-        <audio id="bgMusic" loop>
-          <source src="musique/notre-chanson.mp3" type="audio/mpeg">
-        </audio>
+
+        <button class="btn-secondary" onclick="openSettingsModal()">⚙️ Réglages</button>
       </div>
     </header>
 
     <!-- NAVIGATION -->
     <nav class="tabs">
       <button class="tab-btn active" data-tab="journal">📅 Journal & Moments drôles</button>
+      <button class="tab-btn" data-tab="hotels">🏨 Nos Hôtels</button>
       <button class="tab-btn" data-tab="galerie">📸 Mur Polaroid</button>
       <button class="tab-btn" data-tab="carte">🗺️ Carte de nos escapades</button>
       <button class="tab-btn" data-tab="chiffres">✨ Nos chiffres</button>
@@ -429,120 +581,371 @@
 
     <!-- ONGLET 1 : JOURNAL CHRONOLOGIQUE -->
     <section id="journal" class="view-section active">
-      <div class="filter-bar">
-        <button class="filter-chip active" data-filter="all">Tout voir ✨</button>
-        <button class="filter-chip" data-filter="Fou rire">😂 Moments drôles</button>
-        <button class="filter-chip" data-filter="Voyage">✈️ Escapades</button>
-        <button class="filter-chip" data-filter="Romantique">💖 Romantique</button>
+      <div class="section-toolbar">
+        <div class="filter-bar">
+          <button class="filter-chip active" data-filter="all">Tout voir ✨</button>
+          <button class="filter-chip" data-filter="Fou rire">😂 Moments drôles</button>
+          <button class="filter-chip" data-filter="Voyage">✈️ Escapades</button>
+          <button class="filter-chip" data-filter="Romantique">💖 Romantique</button>
+        </div>
+        <button class="btn-primary" onclick="openMemoryModal()">+ Ajouter un souvenir</button>
       </div>
       <div class="timeline" id="timelineContainer"></div>
     </section>
 
-    <!-- ONGLET 2 : GALERIE POLAROID -->
+    <!-- ONGLET 2 : NOS HÔTELS -->
+    <section id="hotels" class="view-section">
+      <div class="section-toolbar">
+        <span style="font-size:0.9rem; color:var(--text-muted); font-weight:600;">Nos meilleures adresses & nuits étoilées ✨</span>
+        <button class="btn-primary" onclick="openHotelModal()">+ Ajouter un hôtel</button>
+      </div>
+      <div class="hotels-grid" id="hotelsContainer"></div>
+    </section>
+
+    <!-- ONGLET 3 : GALERIE POLAROID -->
     <section id="galerie" class="view-section">
       <div class="gallery-grid" id="galleryContainer"></div>
     </section>
 
-    <!-- ONGLET 3 : CARTE DE FRANCE -->
+    <!-- ONGLET 4 : CARTE DE FRANCE -->
     <section id="carte" class="view-section">
       <div id="france-map"></div>
     </section>
 
-    <!-- ONGLET 4 : NOS CHIFFRES -->
+    <!-- ONGLET 5 : NOS CHIFFRES -->
     <section id="chiffres" class="view-section">
       <div class="stats-grid" id="statsContainer"></div>
     </section>
+
+    <!-- BARRE DE SAUVEGARDE POUR GITHUB -->
+    <div class="github-bar">
+      <p>
+        <strong>💡 Astuce GitHub Pages :</strong> Tes modifications sont enregistrées automatiquement ici. Quand tu as fini d'ajouter vos souvenirs et photos, clique sur le bouton à droite pour télécharger ton fichier <code>index.html</code> prêt à remplacer sur GitHub !
+      </p>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="exportUpdatedHTML()">💾 Télécharger index.html pour GitHub</button>
+        <button class="btn-secondary" onclick="resetToDefault()" title="Revenir aux données initiales">↺ Réinitialiser</button>
+      </div>
+    </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // 1. PERSONNALISE VOS INFORMATIONS ICI (Date de rencontre & Musique)
-    // =========================================================================
-    const CONFIG = {
-      dateRencontre: "2024-02-14", // Format AAAA-MM-JJ
-      titreMusique: "Notre Chanson 💕",
-      fousRiresComptes: "∞"
-    };
+  <!-- MODALE 1 : AJOUTER / MODIFIER UN SOUVENIR -->
+  <div class="modal-backdrop" id="memoryModal">
+    <div class="modal">
+      <h2 id="memoryModalTitle">✨ Nouveau souvenir</h2>
+      <form id="memoryForm">
+        <input type="hidden" id="memIndex" value="-1">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Titre du moment</label>
+            <input type="text" id="memTitre" placeholder="Ex: Le fiasco des crêpes" required>
+          </div>
+          <div class="form-group">
+            <label>Emoji</label>
+            <input type="text" id="memEmoji" value="💖" maxlength="4">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date (façon journal)</label>
+            <input type="text" id="memDate" placeholder="Ex: 14 Novembre 2026" required>
+          </div>
+          <div class="form-group">
+            <label>Ville / Lieu (pour la carte)</label>
+            <input type="text" id="memLieu" placeholder="Ex: Annecy, Paris, Lyon..." required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Petit mot / Anecdote drôle</label>
+          <textarea id="memMot" rows="3" placeholder="Raconte ce moment..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Catégories (séparées par des virgules)</label>
+          <input type="text" id="memTags" placeholder="Ex: Fou rire, Voyage, Romantique">
+        </div>
+        <div class="form-group">
+          <label>Ajouter des photos (depuis ton appareil)</label>
+          <input type="file" id="memPhotoFiles" accept="image/*" multiple>
+          <div class="photo-preview-list" id="memPhotoPreview"></div>
+        </div>
+        <div class="form-group">
+          <label>Ou chemin photo GitHub (ex: photos/paris-1.jpg)</label>
+          <div style="display:flex; gap:0.5rem;">
+            <input type="text" id="memPhotoPath" placeholder="photos/nom-photo.jpg">
+            <button type="button" class="btn-secondary" onclick="addPhotoPathToMemory()">+ Ajouter</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('memoryModal')">Annuler</button>
+          <button type="submit" class="btn-primary">Enregistrer 💖</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    // =========================================================================
-    // 2. AJOUTE VOS SOUVENIRS & MOMENTS DRÔLES ICI (Du plus récent au plus ancien)
-    // =========================================================================
-    const NOS_SOUVENIRS = [
+  <!-- MODALE 2 : AJOUTER / MODIFIER UN HÔTEL -->
+  <div class="modal-backdrop" id="hotelModal">
+    <div class="modal">
+      <h2 id="hotelModalTitle">🏨 Nouvel hôtel découvert</h2>
+      <form id="hotelForm">
+        <input type="hidden" id="hotelIndex" value="-1">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom de l'hôtel</label>
+            <input type="text" id="hotelNom" placeholder="Ex: Hôtel Amour" required>
+          </div>
+          <div class="form-group">
+            <label>Note coup de cœur</label>
+            <input type="text" id="hotelNote" value="9.5 / 10 ♥" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Ville</label>
+            <input type="text" id="hotelVille" placeholder="Ex: Paris" required>
+          </div>
+          <div class="form-group">
+            <label>Date du séjour</label>
+            <input type="text" id="hotelDate" placeholder="Ex: Août 2026" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Votre souvenir sur place</label>
+          <textarea id="hotelSouvenir" rows="2" placeholder="Ce qui vous a marqué..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Le gros coup de cœur ✨</label>
+          <input type="text" id="hotelCoupDeCoeur" placeholder="Ex: ✨ Coup de cœur : Le spa et le petit-déj">
+        </div>
+        <div class="form-group">
+          <label>Tags (séparés par des virgules)</label>
+          <input type="text" id="hotelTags" placeholder="Ex: Spa, Vue Lac, Romantique">
+        </div>
+        <div class="form-group">
+          <label>Photo de l'hôtel (depuis ton appareil ou chemin GitHub)</label>
+          <input type="file" id="hotelPhotoFile" accept="image/*" style="margin-bottom:0.5rem;">
+          <input type="text" id="hotelPhotoPath" placeholder="Ou chemin GitHub : photos/hotel.jpg">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('hotelModal')">Annuler</button>
+          <button type="submit" class="btn-primary">Enregistrer 🏨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE 3 : RÉGLAGES GÉNÉRAUX -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>⚙️ Personnaliser votre livre</h2>
+      <form id="settingsForm">
+        <div class="form-group">
+          <label>Titre principal du site</label>
+          <input type="text" id="setTitreSite" required>
+        </div>
+        <div class="form-group">
+          <label>Sous-titre</label>
+          <input type="text" id="setSousTitre" required>
+        </div>
+        <div class="form-group">
+          <label>Date de votre rencontre (pour le compteur de jours)</label>
+          <input type="date" id="setDateRencontre" required>
+        </div>
+        <div class="form-group">
+          <label>Titre affiché de votre chanson</label>
+          <input type="text" id="setTitreMusique" required>
+        </div>
+        <div class="form-group">
+          <label>Chemin du fichier MP3 sur GitHub</label>
+          <input type="text" id="setCheminMusique" placeholder="musique/notre-chanson.mp3">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal('settingsModal')">Annuler</button>
+          <button type="submit" class="btn-primary">Appliquer ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DONNÉES INITIALES (Mises à jour automatiquement lors de l'export GitHub) -->
+  <script id="initial-data" type="application/json">
+  {
+    "config": {
+      "titreSite": "♡ Notre livre de souvenirs",
+      "sousTitre": "Chaque date, un fou rire, une histoire",
+      "dateRencontre": "2024-02-14",
+      "titreMusique": "Notre Chanson 💕",
+      "cheminMusique": "musique/notre-chanson.mp3"
+    },
+    "souvenirs": [
       {
-        date: "14 Novembre 2026",
-        titre: "Le fiasco des crêpes du dimanche",
-        emoji: "🥞",
-        lieu: "Chez nous, Lyon",
-        coords: [45.7640, 4.8357], // Latitude, Longitude pour la carte
-        mot: "« On voulait faire un brunch esthétique comme sur Instagram... la première crêpe a fini collée au plafond et on a ri pendant 20 minutes. »",
-        tags: ["Fou rire", "Dimanche", "Cuisine"],
-        photos: [
-          { src: "photos/crepes-1.jpg", legende: "Avant le drame" },
-          { src: "photos/crepes-2.jpg", legende: "Chef étoilée" }
+        "date": "14 Novembre 2026",
+        "titre": "Le fiasco des crêpes du dimanche",
+        "emoji": "🥞",
+        "lieu": "Lyon",
+        "coords": [45.7640, 4.8357],
+        "mot": "« On voulait faire un brunch esthétique comme sur Instagram... la première crêpe a fini collée au plafond et on a ri pendant 20 minutes. »",
+        "tags": ["Fou rire", "Dimanche", "Cuisine"],
+        "photos": [
+          { "src": "photos/crepes-1.jpg", "legende": "Avant le drame" },
+          { "src": "photos/crepes-2.jpg", "legende": "Chef étoilée" }
         ]
       },
       {
-        date: "18 Août 2026",
-        titre: "Week-end au soleil à Annecy",
-        emoji: "🏔️",
-        lieu: "Annecy",
-        coords: [45.8992, 6.1294],
-        mot: "« Le pédalo au milieu du lac, l'eau turquoise et toi qui avais peur des cygnes. Le meilleur week-end de l'été. »",
-        tags: ["Voyage", "Soleil", "Fou rire"],
-        photos: [
-          { src: "photos/annecy-1.jpg", legende: "Le lac" },
-          { src: "photos/annecy-2.jpg", legende: "Glace au soleil" },
-          { src: "photos/annecy-3.jpg", legende: "Coucher de soleil" }
+        "date": "18 Août 2026",
+        "titre": "Week-end au soleil à Annecy",
+        "emoji": "🏔️",
+        "lieu": "Annecy",
+        "coords": [45.8992, 6.1294],
+        "mot": "« Le pédalo au milieu du lac, l'eau turquoise et toi qui avais peur des cygnes. Le meilleur week-end de l'été. »",
+        "tags": ["Voyage", "Soleil", "Fou rire"],
+        "photos": [
+          { "src": "photos/annecy-1.jpg", "legende": "Le lac" },
+          { "src": "photos/annecy-2.jpg", "legende": "Glace au soleil" }
         ]
       },
       {
-        date: "14 Février 2026",
-        titre: "Notre première escapade à Paris",
-        emoji: "🗼",
-        lieu: "Paris",
-        coords: [48.8566, 2.3522],
-        mot: "« Se perdre sous la pluie à Montmartre et finir dans un tout petit café chaleureux à refaire le monde. »",
-        tags: ["Voyage", "Romantique"],
-        photos: [
-          { src: "photos/paris-1.jpg", legende: "Montmartre" },
-          { src: "photos/paris-2.jpg", legende: "Tour Eiffel" }
+        "date": "14 Février 2026",
+        "titre": "Notre première escapade à Paris",
+        "emoji": "🗼",
+        "lieu": "Paris",
+        "coords": [48.8566, 2.3522],
+        "mot": "« Se perdre sous la pluie à Montmartre et finir dans un tout petit café chaleureux à refaire le monde. »",
+        "tags": ["Voyage", "Romantique"],
+        "photos": [
+          { "src": "photos/paris-1.jpg", "legende": "Montmartre" },
+          { "src": "photos/paris-2.jpg", "legende": "Tour Eiffel" }
         ]
       }
-    ];
+    ],
+    "hotels": [
+      {
+        "nom": "Hôtel Les Trésoms Lake & Spa",
+        "ville": "Annecy",
+        "date": "Août 2026",
+        "note": "9.8 / 10 ♥",
+        "photo": "photos/hotel-annecy.jpg",
+        "souvenir": "« Le réveil face aux montagnes et au lac, et le petit-déjeuner sur la terrasse pendant 2 heures. »",
+        "coupDeCoeur": "✨ Coup de cœur : La piscine extérieure chauffée",
+        "tags": ["Vue Lac", "Spa", "Petit-déj royal"]
+      },
+      {
+        "nom": "Hôtel Amour",
+        "ville": "Paris 9e",
+        "date": "Février 2026",
+        "note": "9.5 / 10 ♥",
+        "photo": "photos/hotel-paris.jpg",
+        "souvenir": "« La déco rose vintage ultra photogénique et la verrière cachée pour dîner le soir sous la pluie. »",
+        "coupDeCoeur": "✨ Coup de cœur : Le patio caché et le photomaton",
+        "tags": ["Romantique", "Verrière", "Insolite"]
+      }
+    ]
+  }
+  </script>
 
-    // =========================================================================
-    // MOTEUR DU SITE (Ne pas modifier sauf si tu veux changer le comportement)
-    // =========================================================================
-    document.getElementById("songTitle").textContent = CONFIG.titreMusique;
+  <script>
+    const STORAGE_KEY = "notre_livre_souvenirs_v2";
+    const DEFAULT_DATA = JSON.parse(document.getElementById("initial-data").textContent);
 
-    // Image de secours élégante si la photo n'est pas encore mise dans le dossier
+    // Chargement des données (LocalStorage si modifié sur le navigateur, sinon données intégrées)
+    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_DATA);
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        alert("Attention : tes photos sont très lourdes pour la mémoire temporaire. Pense à cliquer sur 'Télécharger index.html pour GitHub' pour tout sauvegarder !");
+      }
+      renderAll();
+    }
+
+    function resetToDefault() {
+      if (confirm("Veux-tu réinitialiser avec les données d'origine du fichier ?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        appData = structuredClone(DEFAULT_DATA);
+        renderAll();
+      }
+    }
+
+    // Dictionnaire rapide de villes françaises pour placer les cœurs sur la carte automatiquement
+    const VILLES_COORDS = {
+      "paris": [48.8566, 2.3522], "lyon": [45.7640, 4.8357], "marseille": [43.2965, 5.3698],
+      "annecy": [45.8992, 6.1294], "bordeaux": [44.8378, -0.5792], "nice": [43.7102, 7.2620],
+      "toulouse": [43.6047, 1.4442], "nantes": [47.2184, -1.5536], "strasbourg": [48.5734, 7.7521],
+      "lille": [50.6292, 3.0573], "montpellier": [43.6108, 3.8767], "rennes": [48.1173, -1.6778],
+      "biarritz": [43.4832, -1.5586], "chamonix": [45.9237, 6.8694], "cannes": [43.5528, 7.0174],
+      "saint-malo": [48.6493, -2.0257], "colmar": [48.0794, 7.3585], "etretat": [49.7075, 0.2069]
+    };
+
+    async function resolveCityCoords(cityName) {
+      const clean = cityName.toLowerCase().trim();
+      for (const key in VILLES_COORDS) {
+        if (clean.includes(key)) return VILLES_COORDS[key];
+      }
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cityName + ", France")}&limit=1`);
+        const json = await res.json();
+        if (json && json[0]) return [parseFloat(json[0].lat), parseFloat(json[0].lon)];
+      } catch (e) {}
+      return [46.6033, 1.8883];
+    }
+
+    // Compression automatique des photos ajoutées depuis le téléphone/PC
+    function compressImage(file, maxWidth = 800) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.8));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns='http://www.w3.org/2000/svg' width='300' height='250'>
-        <defs>
-          <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
-            <stop offset='0%' stop-color='#FFE4EC'/>
-            <stop offset='100%' stop-color='#FEF9C3'/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#FFE4EC'/><stop offset='100%' stop-color='#FEF9C3'/></linearGradient></defs>
         <rect width='100%' height='100%' fill='url(#g)'/>
-        <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='36'>📷</text>
+        <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-size='36'>📸</text>
       </svg>
     `);
 
-    // 1. Affichage du Journal chronologique
-    function renderJournal(filter = "all") {
+    // =========================================================================
+    // RENDU DES SECTIONS
+    // =========================================================================
+    let currentFilter = "all";
+
+    function renderHeader() {
+      document.getElementById("siteTitleDisplay").textContent = appData.config.titreSite;
+      document.getElementById("siteSubtitleDisplay").textContent = appData.config.sousTitre;
+      document.getElementById("songTitle").textContent = appData.config.titreMusique;
+      const audioSrc = document.getElementById("audioSource");
+      if (audioSrc.getAttribute("src") !== appData.config.cheminMusique) {
+        audioSrc.setAttribute("src", appData.config.cheminMusique);
+        document.getElementById("bgMusic").load();
+      }
+    }
+
+    function renderJournal() {
       const container = document.getElementById("timelineContainer");
       container.innerHTML = "";
 
-      const filtered = filter === "all"
-        ? NOS_SOUVENIRS
-        : NOS_SOUVENIRS.filter(s => s.tags.includes(filter));
+      appData.souvenirs.forEach((item, index) => {
+        if (currentFilter !== "all" && !item.tags.includes(currentFilter)) return;
 
-      filtered.forEach(item => {
         const photosHTML = item.photos.map(p => `
           <div class="polaroid">
             <img src="${p.src}" alt="${p.legende}" onerror="this.src='${FALLBACK_IMG}'">
-            <div class="polaroid-caption">${p.legende}</div>
+            <div class="polaroid-caption">${p.legende || "Souvenir"}</div>
           </div>
         `).join("");
 
@@ -556,36 +959,66 @@
             </div>
             <p class="entry-note">${item.mot}</p>
             <div class="polaroid-row">${photosHTML}</div>
-            <div class="tags">${tagsHTML}</div>
+            <div class="card-footer">
+              <div class="tags">${tagsHTML}</div>
+              <div class="card-actions">
+                <button class="btn-mini" onclick="openMemoryModal(${index})">✏️ Modifier</button>
+                <button class="btn-mini danger" onclick="deleteMemory(${index})">🗑️ Supprimer</button>
+              </div>
+            </div>
           </article>
         `;
       });
     }
 
-    // 2. Affichage du Mur Polaroid
+    function renderHotels() {
+      const container = document.getElementById("hotelsContainer");
+      container.innerHTML = appData.hotels.map((h, index) => `
+        <article class="hotel-card">
+          <div class="hotel-cover">
+            <img src="${h.photo}" alt="${h.nom}" onerror="this.src='${FALLBACK_IMG}'">
+            <span class="hotel-badge">${h.note}</span>
+          </div>
+          <div class="hotel-body">
+            <div class="hotel-meta">📍 ${h.ville} • ${h.date}</div>
+            <h3 class="hotel-name">${h.nom}</h3>
+            <p class="hotel-review">${h.souvenir}</p>
+            ${h.coupDeCoeur ? `<div class="hotel-highlight">${h.coupDeCoeur}</div>` : ""}
+            <div class="card-footer" style="margin-top:auto;">
+              <div class="tags">${h.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+              <div class="card-actions">
+                <button class="btn-mini" onclick="openHotelModal(${index})">✏️</button>
+                <button class="btn-mini danger" onclick="deleteHotel(${index})">🗑️</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
     function renderGallery() {
       const container = document.getElementById("galleryContainer");
-      container.innerHTML = NOS_SOUVENIRS.flatMap(s =>
+      container.innerHTML = appData.souvenirs.flatMap(s =>
         s.photos.map(p => `
           <div class="polaroid">
             <img src="${p.src}" alt="${p.legende}" onerror="this.src='${FALLBACK_IMG}'">
-            <div class="polaroid-caption">${p.legende} (${s.date})</div>
+            <div class="polaroid-caption">${p.legende || s.titre} (${s.date})</div>
           </div>
         `)
       ).join("");
     }
 
-    // 3. Affichage des Chiffres
     function renderStats() {
-      const start = new Date(CONFIG.dateRencontre);
+      const start = new Date(appData.config.dateRencontre);
       const today = new Date();
       const daysTogether = Math.max(1, Math.floor((today - start) / (1000 * 60 * 60 * 24)));
-      const totalPhotos = NOS_SOUVENIRS.reduce((acc, s) => acc + s.photos.length, 0);
-      const uniqueCities = new Set(NOS_SOUVENIRS.map(s => s.lieu)).size;
+      const totalPhotos = appData.souvenirs.reduce((acc, s) => acc + s.photos.length, 0);
+      const uniqueCities = new Set(appData.souvenirs.map(s => s.lieu)).size;
 
       const stats = [
         { num: daysTogether, label: "Jours ensemble 💖" },
-        { num: NOS_SOUVENIRS.length, label: "Souvenirs gravés 📖" },
+        { num: appData.souvenirs.length, label: "Souvenirs gravés 📖" },
+        { num: appData.hotels.length, label: "Hôtels découverts 🏨" },
         { num: uniqueCities, label: "Villes explorées 🗺️" },
         { num: totalPhotos, label: "Photos Polaroid 📸" }
       ];
@@ -598,65 +1031,278 @@
       `).join("");
     }
 
-    // 4. Carte de France interactive
-    let mapInitialized = false;
-    function initMap() {
-      if (mapInitialized) return;
-      mapInitialized = true;
+    let mapInstance = null;
+    function renderMap() {
+      if (!mapInstance) {
+        mapInstance = L.map('france-map').setView([46.603354, 1.888334], 6);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(mapInstance);
+      }
 
-      const map = L.map('france-map').setView([46.603354, 1.888334], 6);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(map);
-
-      const heartIcon = L.divIcon({
-        className: 'custom-pin',
-        html: '♥',
-        iconSize: [30, 30]
+      mapInstance.eachLayer(layer => {
+        if (layer instanceof L.Marker || layer instanceof L.Polyline) {
+          mapInstance.removeLayer(layer);
+        }
       });
 
+      const heartIcon = L.divIcon({ className: 'custom-pin', html: '♥', iconSize: [30, 30] });
       const points = [];
-      NOS_SOUVENIRS.forEach(s => {
+
+      appData.souvenirs.forEach(s => {
         if (s.coords) {
           points.push(s.coords);
           L.marker(s.coords, { icon: heartIcon })
-            .addTo(map)
+            .addTo(mapInstance)
             .bindPopup(`<strong>${s.emoji} ${s.lieu}</strong><br><em>${s.date}</em><br>${s.titre}`);
         }
       });
 
-      // Relie vos destinations par un tracé rose pointillé
       if (points.length > 1) {
-        L.polyline(points, { color: '#E11D74', weight: 3, dashArray: '6, 8' }).addTo(map);
+        L.polyline(points, { color: '#E11D74', weight: 3, dashArray: '6, 8' }).addTo(mapInstance);
       }
     }
 
-    // Navigation par onglets
+    function renderAll() {
+      renderHeader();
+      renderJournal();
+      renderHotels();
+      renderGallery();
+      renderStats();
+      if (document.getElementById("carte").classList.contains("active")) {
+        setTimeout(renderMap, 100);
+      }
+    }
+
+    // =========================================================================
+    // GESTION DES FORMULAIRES D'ÉDITION
+    // =========================================================================
+    let tempMemoryPhotos = [];
+
+    function openMemoryModal(index = -1) {
+      document.getElementById("memIndex").value = index;
+      document.getElementById("memPhotoFiles").value = "";
+      document.getElementById("memPhotoPath").value = "";
+
+      if (index >= 0) {
+        const item = appData.souvenirs[index];
+        document.getElementById("memoryModalTitle").textContent = "✏️ Modifier ce souvenir";
+        document.getElementById("memTitre").value = item.titre;
+        document.getElementById("memEmoji").value = item.emoji;
+        document.getElementById("memDate").value = item.date;
+        document.getElementById("memLieu").value = item.lieu;
+        document.getElementById("memMot").value = item.mot;
+        document.getElementById("memTags").value = item.tags.join(", ");
+        tempMemoryPhotos = structuredClone(item.photos);
+      } else {
+        document.getElementById("memoryModalTitle").textContent = "✨ Ajouter un souvenir";
+        document.getElementById("memoryForm").reset();
+        document.getElementById("memEmoji").value = "💖";
+        tempMemoryPhotos = [];
+      }
+      renderTempPhotos();
+      document.getElementById("memoryModal").classList.add("open");
+    }
+
+    function renderTempPhotos() {
+      const box = document.getElementById("memPhotoPreview");
+      box.innerHTML = tempMemoryPhotos.map((p, i) => `
+        <div class="photo-preview-item">
+          <img src="${p.src}" onerror="this.src='${FALLBACK_IMG}'">
+          <button type="button" onclick="removeTempPhoto(${i})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function removeTempPhoto(i) {
+      tempMemoryPhotos.splice(i, 1);
+      renderTempPhotos();
+    }
+
+    function addPhotoPathToMemory() {
+      const input = document.getElementById("memPhotoPath");
+      if (input.value.trim()) {
+        tempMemoryPhotos.push({ src: input.value.trim(), legende: "Souvenir" });
+        input.value = "";
+        renderTempPhotos();
+      }
+    }
+
+    document.getElementById("memPhotoFiles").addEventListener("change", async (e) => {
+      for (const file of e.target.files) {
+        const compressed = await compressImage(file);
+        const cleanName = file.name.replace(/\.[^/.]+$/, "");
+        tempMemoryPhotos.push({ src: compressed, legende: cleanName });
+      }
+      renderTempPhotos();
+    });
+
+    document.getElementById("memoryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const index = parseInt(document.getElementById("memIndex").value);
+      const lieu = document.getElementById("memLieu").value.trim();
+      const coords = await resolveCityCoords(lieu);
+
+      const newObj = {
+        titre: document.getElementById("memTitre").value.trim(),
+        emoji: document.getElementById("memEmoji").value.trim() || "💖",
+        date: document.getElementById("memDate").value.trim(),
+        lieu: lieu,
+        coords: coords,
+        mot: document.getElementById("memMot").value.trim(),
+        tags: document.getElementById("memTags").value.split(",").map(t => t.trim()).filter(Boolean),
+        photos: tempMemoryPhotos
+      };
+
+      if (index >= 0) {
+        appData.souvenirs[index] = newObj;
+      } else {
+        appData.souvenirs.unshift(newObj);
+      }
+
+      closeModal("memoryModal");
+      saveData();
+    });
+
+    function deleteMemory(index) {
+      if (confirm("Supprimer ce souvenir ?")) {
+        appData.souvenirs.splice(index, 1);
+        saveData();
+      }
+    }
+
+    // Hôtels
+    function openHotelModal(index = -1) {
+      document.getElementById("hotelIndex").value = index;
+      document.getElementById("hotelPhotoFile").value = "";
+
+      if (index >= 0) {
+        const h = appData.hotels[index];
+        document.getElementById("hotelModalTitle").textContent = "✏️ Modifier cet hôtel";
+        document.getElementById("hotelNom").value = h.nom;
+        document.getElementById("hotelNote").value = h.note;
+        document.getElementById("hotelVille").value = h.ville;
+        document.getElementById("hotelDate").value = h.date;
+        document.getElementById("hotelSouvenir").value = h.souvenir;
+        document.getElementById("hotelCoupDeCoeur").value = h.coupDeCoeur;
+        document.getElementById("hotelTags").value = h.tags.join(", ");
+        document.getElementById("hotelPhotoPath").value = h.photo;
+      } else {
+        document.getElementById("hotelModalTitle").textContent = "🏨 Nouvel hôtel découvert";
+        document.getElementById("hotelForm").reset();
+        document.getElementById("hotelNote").value = "9.5 / 10 ♥";
+      }
+      document.getElementById("hotelModal").classList.add("open");
+    }
+
+    document.getElementById("hotelForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const index = parseInt(document.getElementById("hotelIndex").value);
+      const fileInput = document.getElementById("hotelPhotoFile");
+      let photoSrc = document.getElementById("hotelPhotoPath").value.trim() || "photos/hotel.jpg";
+
+      if (fileInput.files && fileInput.files[0]) {
+        photoSrc = await compressImage(fileInput.files[0]);
+      }
+
+      const newHotel = {
+        nom: document.getElementById("hotelNom").value.trim(),
+        note: document.getElementById("hotelNote").value.trim(),
+        ville: document.getElementById("hotelVille").value.trim(),
+        date: document.getElementById("hotelDate").value.trim(),
+        souvenir: document.getElementById("hotelSouvenir").value.trim(),
+        coupDeCoeur: document.getElementById("hotelCoupDeCoeur").value.trim(),
+        tags: document.getElementById("hotelTags").value.split(",").map(t => t.trim()).filter(Boolean),
+        photo: photoSrc
+      };
+
+      if (index >= 0) {
+        appData.hotels[index] = newHotel;
+      } else {
+        appData.hotels.unshift(newHotel);
+      }
+
+      closeModal("hotelModal");
+      saveData();
+    });
+
+    function deleteHotel(index) {
+      if (confirm("Supprimer cet hôtel ?")) {
+        appData.hotels.splice(index, 1);
+        saveData();
+      }
+    }
+
+    // Réglages généraux
+    function openSettingsModal() {
+      document.getElementById("setTitreSite").value = appData.config.titreSite;
+      document.getElementById("setSousTitre").value = appData.config.sousTitre;
+      document.getElementById("setDateRencontre").value = appData.config.dateRencontre;
+      document.getElementById("setTitreMusique").value = appData.config.titreMusique;
+      document.getElementById("setCheminMusique").value = appData.config.cheminMusique;
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    document.getElementById("settingsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      appData.config = {
+        titreSite: document.getElementById("setTitreSite").value.trim(),
+        sousTitre: document.getElementById("setSousTitre").value.trim(),
+        dateRencontre: document.getElementById("setDateRencontre").value,
+        titreMusique: document.getElementById("setTitreMusique").value.trim(),
+        cheminMusique: document.getElementById("setCheminMusique").value.trim()
+      };
+      closeModal("settingsModal");
+      saveData();
+    });
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // =========================================================================
+    // EXPORT AUTOMATIQUE DU FICHIER INDEX.HTML POUR GITHUB PAGES
+    // =========================================================================
+    function exportUpdatedHTML() {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      // Nettoyer l'état dynamique avant export
+      cloneDoc.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+      const dataScript = cloneDoc.querySelector("#initial-data");
+      dataScript.textContent = "\n" + JSON.stringify(appData, null, 2) + "\n  ";
+
+      const fullHTML = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      const blob = new Blob([fullHTML], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // ONGLETS, FILTRES & MUSIQUE
+    // =========================================================================
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".view-section").forEach(sec => sec.classList.remove("active"));
-
         btn.classList.add("active");
         const target = btn.dataset.tab;
         document.getElementById(target).classList.add("active");
-
-        if (target === "carte") {
-          setTimeout(initMap, 100);
-        }
+        if (target === "carte") setTimeout(renderMap, 100);
       });
     });
 
-    // Filtres du journal
     document.querySelectorAll(".filter-chip").forEach(chip => {
       chip.addEventListener("click", () => {
         document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
         chip.classList.add("active");
-        renderJournal(chip.dataset.filter);
+        currentFilter = chip.dataset.filter;
+        renderJournal();
       });
     });
 
-    // Lecteur Audio
     const audio = document.getElementById("bgMusic");
     const playBtn = document.getElementById("playBtn");
     playBtn.addEventListener("click", () => {
@@ -669,10 +1315,7 @@
       }
     });
 
-    // Initialisation
-    renderJournal();
-    renderGallery();
-    renderStats();
+    renderAll();
   </script>
 </body>
 </html>
